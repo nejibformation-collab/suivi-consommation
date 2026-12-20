@@ -9,15 +9,6 @@ const CAT_KEYS = ["Famille", "Equipement", "Nejib", "Voiture"];
 // Categories whose value gets spread (répartie) over 3/6/12 months instead
 // of counted all at once on the entry date.
 const DISTRIBUTED_CATS = new Set(["Equipement", "Voiture"]);
-// Durées de répartition proposées par catégorie. 0 = « Sans répartition » :
-// la valeur est comptée en une seule fois, à la date de l'entrée.
-const DIST_OPTIONS = {
-  Equipement: [3, 6, 12],
-  Voiture: [0, 3, 6, 9, 12],
-};
-function distLabel(m) {
-  return m === 0 ? "Sans répartition" : m + " mois";
-}
 const ICONS = {
   Famille: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg>',
   Equipement: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>',
@@ -52,10 +43,6 @@ const DEFAULT_ENTRETIEN_TYPES = [
 
 let entries = JSON.parse(localStorage.getItem("entries") || "[]");
 let entretiens = JSON.parse(localStorage.getItem("entretiens") || "[]");
-// Sous-catégories que l'utilisateur ne veut plus voir dans les suggestions,
-// par catégorie : { Famille: ["Eau"], Voiture: [...] }. L'historique des
-// entrées (et les statistiques) n'est jamais modifié par ce masquage.
-let hiddenSubs = JSON.parse(localStorage.getItem("hiddenSubs") || "{}");
 let syncStatus = "";
 let state = {
   tab: "add",
@@ -126,9 +113,6 @@ function monthLabel(monthKey) {
 }
 function dailyContributions(entry) {
   if (!DISTRIBUTED_CATS.has(entry.category)) return [{ date: entry.date, amount: entry.value }];
-  // months === 0 : « sans répartition » choisi explicitement (Voiture).
-  // Une entrée ancienne sans champ months garde l'ancien défaut de 3 mois.
-  if (entry.months === 0) return [{ date: entry.date, amount: entry.value }];
   const months = entry.months || 3;
   const start = new Date(entry.date + "T00:00:00");
   const end = addMonths(entry.date, months);
@@ -333,7 +317,7 @@ function render() {
 }
 
 function exportData() {
-  const payload = { entries, entretiens, hiddenSubs };
+  const payload = { entries, entretiens };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -355,27 +339,18 @@ function importData(file) {
       // that were just a plain array of entries.
       const importedEntries = Array.isArray(parsed) ? parsed : Array.isArray(parsed.entries) ? parsed.entries : [];
       const importedEntretiens = Array.isArray(parsed.entretiens) ? parsed.entretiens : [];
-      const importedHidden =
-        parsed && parsed.hiddenSubs && typeof parsed.hiddenSubs === "object" && !Array.isArray(parsed.hiddenSubs)
-          ? parsed.hiddenSubs
-          : {};
       const replace = confirm(
         `Importer ${importedEntries.length} entrée(s) et ${importedEntretiens.length} entretien(s).\nOK = remplacer toutes les données actuelles\nAnnuler = ajouter aux données existantes`
       );
       if (replace) {
         entries = importedEntries;
         entretiens = importedEntretiens;
-        hiddenSubs = importedHidden;
       } else {
-        Object.keys(importedHidden).forEach((k) => {
-          hiddenSubs[k] = [...new Set([...(hiddenSubs[k] || []), ...importedHidden[k]])];
-        });
         const existingIds = new Set(entries.map((e) => e.id));
         entries = [...importedEntries.filter((e) => !existingIds.has(e.id)), ...entries];
         const existingEntretienIds = new Set(entretiens.map((e) => e.id));
         entretiens = [...importedEntretiens.filter((e) => !existingEntretienIds.has(e.id)), ...entretiens];
       }
-      saveHiddenSubs();
       save();
       saveEntretiens();
       render();
@@ -387,34 +362,12 @@ function importData(file) {
   reader.readAsText(file);
 }
 
-function saveHiddenSubs() {
-  localStorage.setItem("hiddenSubs", JSON.stringify(hiddenSubs));
-}
-
-// Une entrée est « récente » si elle a été ajoutée OU datée dans les 7 derniers jours.
-// (L'heure d'ajout est lue dans l'identifiant, qui commence par Date.now().)
-const RECENT_DAYS = 7;
-const RECENT_MIN_COUNT = 12;
-function isRecentEntry(e) {
-  const cutoff = Date.now() - RECENT_DAYS * 86400000;
-  const createdAt = parseInt(String(e.id).split("-")[0], 10);
-  if (!isNaN(createdAt) && createdAt >= cutoff) return true;
-  const d = new Date(e.date + "T00:00:00").getTime();
-  return !isNaN(d) && d >= cutoff;
-}
-// Toutes les entrées de la dernière semaine, et jamais moins de 12 au total.
-function getRecentEntries() {
-  return entries.filter((e, i) => i < RECENT_MIN_COUNT || isRecentEntry(e));
-}
-
 function computeSuggestions(sub) {
   const counts = {};
-  const hidden = hiddenSubs[state.category] || [];
   entries.filter((e) => e.category === state.category).forEach((e) => {
     counts[e.subcategory] = (counts[e.subcategory] || 0) + 1;
   });
   return Object.keys(counts)
-    .filter((s) => !hidden.includes(s))
     .sort((a, b) => counts[b] - counts[a])
     .filter((s) => s.toLowerCase().includes(sub.toLowerCase()))
     .slice(0, 6);
@@ -452,10 +405,7 @@ function renderAdd() {
         <div class="chips" id="__chips">
           ${suggestions
             .map(
-              (s) => `<span class="chip-wrap">
-                <button class="chip ${s === sub ? "selected" : ""}" data-sub="${escapeHtml(s)}">${escapeHtml(s)}</button>
-                <button class="chip-x" data-hide-sub="${escapeHtml(s)}" title="Supprimer cette sous-catégorie" aria-label="Supprimer ${escapeHtml(s)}">×</button>
-              </span>`
+              (s) => `<button class="chip ${s === sub ? "selected" : ""}" data-sub="${s.replace(/"/g, "&quot;")}">${s}</button>`
             )
             .join("")}
         </div>
@@ -486,16 +436,20 @@ function renderAdd() {
       <div class="card dist-card" style="background:${CATS[state.category].color}18; border-color:${CATS[state.category].color}">
         <label style="color:${CATS[state.category].color}">Répartir la valeur sur</label>
         <div class="months-row">
-          ${DIST_OPTIONS[state.category]
+          ${[3, 6, 12]
             .map(
               (m) =>
-                `<button class="month-btn ${m === 0 ? "month-btn-none" : ""} ${state.months === m ? "active" : ""}" data-months="${m}" style="${
+                `<button class="month-btn ${state.months === m ? "active" : ""}" data-months="${m}" style="${
                   state.months === m ? `background:${CATS[state.category].color};color:#12211F` : ""
-                }">${distLabel(m)}</button>`
+                }">${m} mois</button>`
             )
             .join("")}
         </div>
-        <p class="equip-hint" id="__equipHint">${distHint(val)}</p>
+        ${
+          val && !isNaN(parseFloat(val))
+            ? `<p class="equip-hint" id="__equipHint">≈ ${fmt(parseFloat(val) / state.months)} / mois pendant ${state.months} mois</p>`
+            : `<p class="equip-hint" id="__equipHint"></p>`
+        }
       </div>`
           : ""
       }
@@ -511,7 +465,8 @@ function renderAdd() {
           ? `
       <div>
         <p class="recent-title disp">Entrées récentes</p>
-        ${getRecentEntries()
+        ${entries
+          .slice(0, 12)
           .map(
             (e) => `
           <div class="entry-wrap">
@@ -520,7 +475,7 @@ function renderAdd() {
                 <div class="dot" style="background:${CATS[e.category].color}"></div>
                 <div>
                   <div class="entry-sub">${escapeHtml(e.subcategory)}</div>
-                  <div class="entry-meta">${e.date}${DISTRIBUTED_CATS.has(e.category) ? " · " + (e.months === 0 ? "sans répartition" : e.months + " mois") : ""}</div>
+                  <div class="entry-meta">${e.date}${DISTRIBUTED_CATS.has(e.category) ? " · " + e.months + " mois" : ""}</div>
                 </div>
               </div>
               <div class="entry-right">
@@ -560,10 +515,6 @@ function renderAdd() {
   document.querySelectorAll(".cat-btn").forEach((b) =>
     b.addEventListener("click", () => {
       state.category = b.dataset.cat;
-      // La durée choisie doit exister pour la nouvelle catégorie
-      // (ex. « Sans répartition » ou 9 mois n'existent que pour Voiture).
-      const opts = DIST_OPTIONS[state.category];
-      if (opts && !opts.includes(state.months)) state.months = 3;
       renderAdd();
     })
   );
@@ -592,11 +543,6 @@ function renderAdd() {
       detail: detailVal,
       ...(DISTRIBUTED_CATS.has(state.category) ? { months: state.months } : {}),
     });
-    // Si cette sous-catégorie avait été supprimée puis réutilisée, elle redevient une suggestion.
-    if ((hiddenSubs[state.category] || []).includes(subVal)) {
-      hiddenSubs[state.category] = hiddenSubs[state.category].filter((s) => s !== subVal);
-      saveHiddenSubs();
-    }
     save();
     document.getElementById("__sub").value = "";
     document.getElementById("__value").value = "";
@@ -673,38 +619,19 @@ function attachChipListeners() {
       handleSubInput();
     })
   );
-  document.querySelectorAll("[data-hide-sub]").forEach((b) =>
-    b.addEventListener("click", () => {
-      const name = b.dataset.hideSub;
-      const label = CATS[state.category].label;
-      const ok = confirm(
-        `Supprimer la sous-catégorie « ${name} » de la liste ${label} ?\n\nElle n'apparaîtra plus dans les suggestions. Tes entrées déjà enregistrées et tes statistiques ne changent pas.`
-      );
-      if (!ok) return;
-      const list = hiddenSubs[state.category] || [];
-      if (!list.includes(name)) list.push(name);
-      hiddenSubs[state.category] = list;
-      saveHiddenSubs();
-      renderAdd();
-    })
-  );
 }
 
 function handleSubInput() {
   updateSaveButtonState();
 }
 
-function distHint(val) {
-  const v = parseFloat(val);
-  if (!val || isNaN(v)) return "";
-  if (state.months === 0) return "Compté en une seule fois, à la date de l'entrée";
-  return `≈ ${fmt(v / state.months)} / mois pendant ${state.months} mois`;
-}
-
 function handleValueInput() {
   const val = document.getElementById("__value").value;
   const hint = document.getElementById("__equipHint");
-  if (hint) hint.textContent = distHint(val);
+  if (hint) {
+    hint.textContent =
+      val && !isNaN(parseFloat(val)) ? `≈ ${fmt(parseFloat(val) / state.months)} / mois pendant ${state.months} mois` : "";
+  }
   updateSaveButtonState();
 }
 
