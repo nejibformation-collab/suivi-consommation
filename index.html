@@ -1,24 +1,1637 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
-<title>Suivi de consommation</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nejib CNC — Usinage Bois sur Mesure | Nejib Kalboussi</title>
+<meta name="description" content="Nejib CNC — Usinage et découpe bois sur mesure par Nejib Kalboussi en Tunisie : panneaux, agencement, mobilier, gravure et pièces décoratives. Devis rapide.">
+<meta name="keywords" content="Nejib Kalboussi, Nejib CNC, usinage bois Tunisie, découpe CNC bois, menuiserie sur mesure, gravure bois">
+<link rel="canonical" href="https://nejibformation-collab.github.io/nejib-cnc/">
+<meta property="og:title" content="Nejib CNC — Usinage Bois sur Mesure">
+<meta property="og:description" content="Usinage et découpe bois sur mesure par Nejib Kalboussi en Tunisie. Panneaux, agencement, mobilier, gravure et pièces décoratives.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nejibformation-collab.github.io/nejib-cnc/">
+<meta property="og:image" content="https://nejibformation-collab.github.io/nejib-cnc/assets/logo-nejib-cnc.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./assets/icon-192.png">
+<link rel="apple-touch-icon" href="./assets/icon-192.png">
+<meta name="theme-color" content="#1D4E89">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --navy:#FFFFFF;
+    --navy-dark:#F6F5F2;
+    --orange:#1D4E89;
+    --brass:#B8860B;
+    --paper:#1A1A1A;
+    --paper-rgb:26,26,26;
+    --btn-text:#FFFFFF;
+    --gunmetal:#EFEDE8;
+    --line:rgba(var(--paper-rgb),0.14);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--navy-dark);
+    color:var(--paper);
+    font-family:'IBM Plex Sans',sans-serif;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{
+    font-family:'Rajdhani',sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.02em;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:inherit;text-decoration:none;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
 
-<link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#182229" />
+  /* Blueprint grid background */
+  .blueprint-bg{
+    position:fixed;inset:0;z-index:0;
+    background-color:var(--navy-dark);
+    pointer-events:none;
+  }
+  .blueprint-bg::after{
+    content:"";
+    position:absolute;inset:0;
+    background:radial-gradient(ellipse at 20% 0%, rgba(11,37,69,0.4), transparent 60%);
+  }
 
-<!-- iOS home screen support -->
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Consommation" />
-<link rel="apple-touch-icon" href="icons/icon-192.png" />
+  header{
+    position:sticky;top:0;z-index:50;
+    background:#0097AC;
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(255,255,255,0.12);
+  }
+  nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 32px;max-width:1180px;margin:0 auto;
+    position:relative;
+  }
+  .logo{
+    display:flex;align-items:center;gap:10px;
+    font-size:1.2rem;font-weight:700;letter-spacing:0.04em;
+    color:#FFFFFF;
+  }
+  .logo-mark{
+    width:34px;height:34px;
+    border:2px solid var(--orange);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono';font-size:0.65rem;color:var(--orange);
+    transform:rotate(45deg);
+  }
+  .logo-mark span{transform:rotate(-45deg);}
+  .logo-img{width:38px;height:38px;border-radius:50%;object-fit:cover;}
+  nav ul{display:flex;gap:32px;list-style:none;}
+  nav ul li a{
+    font-size:0.85rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:#FFFFFF;opacity:0.75;transition:opacity .2s, color .2s;
+  }
+  nav ul li a:hover{opacity:1;color:var(--orange);}
+  .nav-cta{
+    background:var(--orange);color:var(--btn-text);
+    padding:10px 20px;font-size:0.82rem;font-weight:600;
+    letter-spacing:0.05em;text-transform:uppercase;
+    border:1px solid var(--orange);
+    transition:background .2s,color .2s;
+  }
+  .nav-cta:hover{background:transparent;color:var(--orange);}
+  .install-app-btn{
+    background:transparent;border:1px solid var(--orange);color:var(--orange);
+    padding:9px 16px;font-size:0.78rem;font-weight:600;letter-spacing:0.03em;
+    cursor:pointer;font-family:'IBM Plex Sans';margin-left:10px;
+  }
+  .install-app-btn:hover{background:var(--orange);color:var(--btn-text);}
 
-<link rel="icon" href="icons/icon-192.png" />
-<link rel="stylesheet" href="style.css" />
+  .hamburger-btn{
+    display:none;background:none;border:1px solid rgba(255,255,255,0.2);
+    width:42px;height:42px;color:#FFFFFF;font-size:1.3rem;
+    cursor:pointer;flex-shrink:0;
+  }
+  .mobile-nav-panel{
+    display:none;
+  }
+
+  /* HERO */
+  .hero{
+    position:relative;z-index:1;
+    padding:120px 32px 90px;
+    max-width:1180px;margin:0 auto;
+    display:grid;grid-template-columns:1.1fr 0.9fr;gap:40px;align-items:center;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono';font-size:0.78rem;color:var(--orange);
+    letter-spacing:0.15em;text-transform:uppercase;
+    display:flex;align-items:center;gap:10px;margin-bottom:22px;
+  }
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--orange);}
+  .hero h1{
+    font-size:clamp(2.6rem,5.2vw,4.4rem);
+    line-height:1.02;font-weight:700;
+    margin-bottom:24px;
+  }
+  .hero h1 em{font-style:normal;color:var(--orange);}
+  .hero p{
+    font-size:1.05rem;line-height:1.65;color:rgba(var(--paper-rgb),0.75);
+    max-width:480px;margin-bottom:34px;
+  }
+  .hero-actions{display:flex;gap:16px;flex-wrap:wrap;}
+  .btn-primary{
+    background:var(--orange);color:var(--btn-text);
+    padding:15px 28px;font-weight:600;font-size:0.9rem;
+    letter-spacing:0.04em;text-transform:uppercase;
+    border:1px solid var(--orange);
+  }
+  .btn-primary:hover{background:transparent;color:var(--orange);}
+  .btn-outline{
+    padding:15px 28px;font-weight:600;font-size:0.9rem;
+    letter-spacing:0.04em;text-transform:uppercase;
+    border:1px solid var(--line);color:var(--paper);
+  }
+  .btn-outline:hover{border-color:var(--orange);color:var(--orange);}
+
+  /* Signature: animated toolpath SVG */
+  .toolpath-box{
+    position:relative;aspect-ratio:1/1;
+    border:1px solid var(--line);
+    background:rgba(var(--paper-rgb),0.02);
+  }
+  .toolpath-box svg{width:100%;height:100%;}
+  .toolpath-path{
+    fill:none;stroke:var(--orange);stroke-width:1.6;
+    stroke-dasharray:1400;stroke-dashoffset:1400;
+    animation:draw 4.5s ease forwards, glow 3s ease-in-out infinite 4.5s;
+  }
+  .toolpath-guide{fill:none;stroke:var(--line);stroke-width:1;}
+  .toolpath-dot{fill:var(--brass);}
+  @keyframes draw{to{stroke-dashoffset:0;}}
+  @keyframes glow{0%,100%{stroke:var(--orange);}50%{stroke:var(--brass);}}
+  .coord-label{
+    position:absolute;bottom:14px;left:14px;
+    font-family:'IBM Plex Mono';font-size:0.7rem;color:rgba(var(--paper-rgb),0.4);
+  }
+
+  /* STATS STRIP */
+  .stats{
+    position:relative;z-index:1;
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    background:rgba(45,49,66,0.25);
+  }
+  .stats .wrap{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    padding:36px 32px;
+  }
+  .stat{border-left:1px solid var(--line);padding:0 24px;}
+  .stat:first-child{border-left:none;padding-left:0;}
+  .stat .num{font-family:'Rajdhani';font-size:2.1rem;font-weight:700;color:var(--orange);}
+  .stat .label{font-size:0.8rem;color:rgba(var(--paper-rgb),0.6);margin-top:4px;}
+
+  section{position:relative;z-index:1;padding:100px 32px;}
+  .section-head{max-width:640px;margin-bottom:56px;}
+  .section-head .eyebrow{margin-bottom:16px;}
+  .section-head h2{font-size:clamp(2rem,3.6vw,2.8rem);font-weight:700;}
+  .section-head p{color:rgba(var(--paper-rgb),0.65);margin-top:16px;line-height:1.6;}
+
+  /* SERVICES */
+  .services-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+    background:var(--line);border:1px solid var(--line);
+  }
+  .service-card{
+    background:var(--navy-dark);padding:38px 30px;
+    transition:background .25s;
+  }
+  .service-card:hover{background:rgba(255,107,53,0.06);}
+  .service-num{font-family:'IBM Plex Mono';font-size:0.8rem;color:var(--brass);margin-bottom:20px;}
+  .service-actions{display:flex;gap:8px;margin-top:16px;}
+  .service-actions button{
+    flex:1;padding:8px;font-size:0.72rem;letter-spacing:0.04em;text-transform:uppercase;
+    border:1px solid var(--line);background:transparent;color:rgba(var(--paper-rgb),0.7);cursor:pointer;
+    font-family:'IBM Plex Sans';
+  }
+  .service-actions button:hover{border-color:var(--orange);color:var(--orange);}
+  .service-card h3{font-size:1.3rem;margin-bottom:12px;font-weight:600;}
+  .service-card p{font-size:0.92rem;color:rgba(var(--paper-rgb),0.65);line-height:1.6;}
+
+  /* PROCESS - materials/machines strip */
+  .materials{
+    background:var(--gunmetal);
+  }
+  .materials .wrap{
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:24px;
+    padding:34px 32px;
+  }
+  .material-tag{
+    font-family:'IBM Plex Mono';font-size:0.85rem;
+    color:rgba(var(--paper-rgb),0.55);
+    display:flex;align-items:center;gap:10px;
+  }
+  .material-tag::before{content:"◆";color:var(--orange);font-size:0.6rem;}
+
+  /* PRODUITS */
+  .products-toolbar{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:32px;flex-wrap:wrap;gap:14px;
+  }
+  .btn-small{
+    padding:11px 18px;font-size:0.8rem;font-weight:600;
+    letter-spacing:0.04em;text-transform:uppercase;
+    border:1px solid var(--line);background:transparent;color:var(--paper);
+    cursor:pointer;font-family:'IBM Plex Sans';
+  }
+  .btn-small:hover{border-color:var(--orange);color:var(--orange);}
+  .btn-small.active{background:var(--orange);color:var(--btn-text);border-color:var(--orange);}
+  .products-viewer{position:relative;max-width:1000px;margin:0 auto;padding:0 58px;box-sizing:border-box;}
+  .products-grid .product-img{aspect-ratio:auto;height:auto;max-height:520px;min-height:180px;object-fit:contain;background:rgba(var(--paper-rgb),0.05);}
+  .products-grid{
+    display:flex;flex-direction:row;overflow-x:auto;
+    scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .products-grid::-webkit-scrollbar{display:none;}
+  .products-grid .product-card{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;border:1px solid var(--line);box-sizing:border-box;}
+  .products-grid .product-empty{flex:1;}
+  .pv-arrow{position:absolute;top:40%;transform:translateY(-50%);z-index:5;width:44px;height:44px;border-radius:50%;border:none;background:#0097AC;color:#fff;font-size:28px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center;}
+  .pv-arrow:hover{background:var(--orange);}
+  .pv-prev{left:6px;} .pv-next{right:6px;}
+  @media(max-width:600px){.products-viewer{padding:0 40px;} .pv-arrow{width:34px;height:34px;font-size:22px;} .pv-prev{left:3px;} .pv-next{right:3px;}}
+  .pv-counter{text-align:center;margin-top:12px;font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:rgba(var(--paper-rgb),0.6);}
+  .product-card{
+    background:var(--navy-dark);display:flex;flex-direction:column;
+    position:relative;
+  }
+  .product-img{
+    width:100%;aspect-ratio:4/3;object-fit:cover;
+    background:rgba(var(--paper-rgb),0.04);
+  }
+  .thumbs{display:flex;gap:6px;padding:8px 10px 0;overflow-x:auto;}
+  .thumbs button{flex:0 0 auto;width:52px;height:52px;padding:0;border:2px solid transparent;background:none;cursor:pointer;opacity:.7;}
+  .thumbs button.active{border-color:var(--orange);opacity:1;}
+  .thumbs img{width:100%;height:100%;object-fit:cover;display:block;}
+  .photo-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  .photo-thumb{position:relative;width:76px;height:76px;border:1px solid var(--line);}
+  .photo-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .photo-thumb button{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;border:none;background:#c0392b;color:#fff;font-size:14px;line-height:1;cursor:pointer;}
+  .photo-thumb span{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.6);color:#fff;font-size:.6rem;text-align:center;padding:1px 0;}
+  .proto-block{margin-top:0;}
+  .proto-block h3{font-size:clamp(1.4rem,2.6vw,1.9rem);margin:6px 0 8px;}
+  .proto-block .sub{color:rgba(var(--paper-rgb),0.65);line-height:1.6;margin-bottom:22px;}
+  .proto-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px;}
+  .proto-card{border:1px solid var(--line);}
+  .proto-open{display:block;text-align:center;text-decoration:none;margin-top:6px;padding:12px;background:var(--orange);color:var(--btn-text);font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;font-weight:600;}
+  .proto-open:hover{opacity:.9;}
+  .product-body{padding:26px;flex:1;display:flex;flex-direction:column;}
+  .product-name{font-weight:600;font-size:1.35rem;line-height:1.3;margin-bottom:10px;}
+  .product-desc{font-size:1.02rem;color:rgba(var(--paper-rgb),0.7);line-height:1.65;flex:1;margin-bottom:14px;}
+  .product-price{font-family:'Rajdhani';font-size:1.8rem;font-weight:700;color:var(--orange);}
+  .product-actions{display:flex;gap:8px;margin-top:12px;}
+  .product-actions button{
+    flex:1;padding:8px;font-size:0.72rem;letter-spacing:0.04em;text-transform:uppercase;
+    border:1px solid var(--line);background:transparent;color:rgba(var(--paper-rgb),0.7);cursor:pointer;
+    font-family:'IBM Plex Sans';
+  }
+  .product-actions button:hover{border-color:var(--orange);color:var(--orange);}
+  .product-empty{
+    grid-column:1/-1;text-align:center;padding:60px 20px;
+    color:rgba(var(--paper-rgb),0.45);font-size:0.9rem;
+  }
+  .modal-overlay{
+    display:none;position:fixed;inset:0;z-index:100;
+    background:rgba(7,26,51,0.85);backdrop-filter:blur(4px);
+    align-items:center;justify-content:center;padding:20px;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal-box{
+    background:var(--navy);border:1px solid var(--line);
+    padding:32px;max-width:420px;width:100%;
+    max-height:85vh;overflow-y:auto;
+    scrollbar-width:thin;scrollbar-color:var(--orange) transparent;
+  }
+  .modal-box::-webkit-scrollbar{width:6px;}
+  .modal-box::-webkit-scrollbar-thumb{background:var(--orange);border-radius:3px;}
+  .modal-box .modal-actions{
+    position:sticky;bottom:0;background:var(--navy);
+    margin:24px -32px -32px;padding:16px 32px 32px;
+    border-top:1px solid var(--line);
+  }
+  .modal-box h3{font-size:1.3rem;margin-bottom:20px;font-weight:600;}
+  .modal-box .field{margin-bottom:14px;}
+  .modal-actions{display:flex;gap:12px;margin-top:20px;}
+  .modal-actions .form-submit{flex:1;margin-top:0;}
+  .modal-cancel{
+    flex:1;background:transparent;border:1px solid var(--line);color:var(--paper);
+    padding:15px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;
+    font-size:0.9rem;cursor:pointer;font-family:'IBM Plex Sans';
+  }
+  .modal-cancel:hover{border-color:var(--orange);color:var(--orange);}
+
+  /* FORMATION */
+  .formation{
+    display:grid;grid-template-columns:0.9fr 1.1fr;gap:56px;align-items:start;
+  }
+  .formation-list{list-style:none;}
+  .formation-list li{
+    display:flex;gap:20px;padding:22px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .formation-list li:first-child{padding-top:0;}
+  .f-icon{
+    width:38px;height:38px;flex-shrink:0;
+    border:1px solid var(--brass);color:var(--brass);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono';font-size:0.75rem;
+  }
+  .formation-list h4{font-size:1.05rem;font-weight:600;margin-bottom:6px;}
+  .formation-list p{font-size:0.88rem;color:rgba(var(--paper-rgb),0.6);line-height:1.5;}
+  .trainer-card{
+    border:1px solid var(--line);background:rgba(var(--paper-rgb),0.02);
+    padding:28px;margin-bottom:28px;
+    display:flex;gap:20px;align-items:center;
+  }
+  .trainer-card img{
+    width:84px;height:84px;border-radius:50%;object-fit:cover;
+    border:2px solid var(--brass);flex-shrink:0;
+  }
+  .trainer-card .trainer-name{font-weight:600;font-size:1.05rem;}
+  .trainer-card .trainer-role{font-size:0.82rem;color:var(--orange);font-family:'IBM Plex Mono';margin-top:4px;}
+  .trainer-card .trainer-phone{font-size:0.85rem;color:rgba(var(--paper-rgb),0.6);margin-top:8px;font-family:'IBM Plex Mono';}
+  .badge-limited{
+    display:inline-block;background:var(--orange);color:var(--btn-text);
+    font-family:'IBM Plex Mono';font-size:0.75rem;font-weight:600;
+    padding:6px 14px;letter-spacing:0.05em;text-transform:uppercase;
+    margin-bottom:20px;
+  }
+
+  /* CONTACT */
+  .contact{
+    background:linear-gradient(160deg, var(--navy) 0%, var(--navy-dark) 100%);
+    border-top:1px solid var(--line);
+  }
+  .contact-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:56px;
+  }
+  .contact-info h2{font-size:clamp(2rem,3.6vw,2.6rem);margin-bottom:20px;font-weight:700;}
+  .contact-info p{color:rgba(var(--paper-rgb),0.65);line-height:1.65;margin-bottom:28px;max-width:420px;}
+  .contact-detail{margin-bottom:18px;}
+  .map-embed-box{
+    margin-top:20px;border:1px solid var(--line);
+    overflow:hidden;height:260px;
+  }
+  .map-embed-box iframe{width:100%;height:100%;border:0;display:block;}
+  .contact-detail .label{font-family:'IBM Plex Mono';font-size:0.72rem;color:var(--orange);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;}
+  .contact-detail .value{font-size:1rem;}
+
+  form{display:flex;flex-direction:column;gap:16px;}
+  .field label{
+    display:block;font-family:'IBM Plex Mono';font-size:0.72rem;
+    color:rgba(var(--paper-rgb),0.55);letter-spacing:0.08em;text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  .field input[type="file"]{
+    width:100%;background:rgba(var(--paper-rgb),0.04);
+    border:1px solid var(--line);color:var(--paper);
+    padding:10px;font-family:'IBM Plex Sans';font-size:0.82rem;
+  }
+  .field input, .field textarea{
+    width:100%;background:rgba(var(--paper-rgb),0.04);
+    border:1px solid var(--line);color:var(--paper);
+    padding:13px 14px;font-family:'IBM Plex Sans';font-size:0.92rem;
+  }
+  .field input:focus, .field textarea:focus{
+    outline:none;border-color:var(--orange);
+  }
+  .field textarea{resize:vertical;min-height:100px;}
+  .form-submit{
+    background:var(--orange);color:var(--btn-text);
+    border:1px solid var(--orange);padding:15px;
+    font-weight:600;letter-spacing:0.05em;text-transform:uppercase;
+    font-size:0.9rem;cursor:pointer;margin-top:8px;
+  }
+  .form-submit:hover{background:transparent;color:var(--orange);}
+
+  footer{
+    position:relative;z-index:1;
+    border-top:1px solid var(--line);
+    padding:28px 32px;
+    display:flex;justify-content:space-between;align-items:center;
+    flex-wrap:wrap;gap:12px;
+  }
+  footer p{font-size:0.8rem;color:rgba(var(--paper-rgb),0.45);}
+
+  @media(max-width:860px){
+    nav ul{display:none;}
+    .nav-cta{display:none;}
+    .hamburger-btn{display:block;}
+    .mobile-nav-panel.open{
+      display:flex;flex-direction:column;
+      position:absolute;top:100%;left:0;right:0;
+      background:#0097AC;backdrop-filter:blur(10px);
+      border-bottom:1px solid rgba(255,255,255,0.12);
+      padding:10px 32px 20px;z-index:60;
+    }
+    .mobile-nav-panel.open a{
+      padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.12);
+      font-size:0.95rem;letter-spacing:0.04em;text-transform:uppercase;color:#FFFFFF;
+    }
+    .mobile-nav-panel.open a:last-child{border-bottom:none;}
+    .mobile-nav-panel.open .nav-cta{
+      display:block;text-align:center;margin-top:14px;
+    }
+    .hero{grid-template-columns:1fr;padding-top:90px;}
+    .stats .wrap{grid-template-columns:repeat(2,1fr);row-gap:24px;}
+    .stat:nth-child(3){border-left:none;}
+    .services-grid{grid-template-columns:1fr;}
+    .formation, .contact-grid{grid-template-columns:1fr;}
+  }
+
+  @media(prefers-reduced-motion:reduce){
+    .toolpath-path{animation:none;stroke-dashoffset:0;}
+  }
+
+/* PAGE HERO (formation page) */
+.page-hero{
+  position:relative;z-index:1;
+  padding:120px 32px 60px;
+  max-width:1180px;margin:0 auto;
+  text-align:center;
+}
+.page-hero h1{
+  font-size:clamp(2.4rem,5vw,3.6rem);font-weight:700;
+  margin:0 auto 18px;max-width:760px;line-height:1.05;
+}
+.page-hero p{
+  color:rgba(var(--paper-rgb),0.7);font-size:1.05rem;line-height:1.6;
+  max-width:560px;margin:0 auto;
+}
+.page-hero .eyebrow{justify-content:center;}
+
+</style>
 </head>
 <body>
-<div id="root"></div>
-<script src="app.js"></script>
+
+<div class="blueprint-bg"></div>
+
+<header>
+  <nav>
+    <div class="logo">
+      <img src="./assets/logo-nejib-cnc.png" alt="Nejib CNC" class="logo-img" data-field="logo">
+      Nejib <span class="mono" style="color:var(--orange);font-size:0.9rem;">CNC</span>
+    </div>
+    <ul>
+      <li><a href="#services">Usinage bois</a></li>
+      <li><a href="#produits">Produits</a></li>
+      <li><a href="formation.html">Formation enfants</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#contactForm" class="nav-cta">Demander un devis</a>
+    <button class="install-app-btn" id="installBtnDesktop" onclick="installApp()" style="display:none;">📲 App Android</button>
+    <button class="hamburger-btn" onclick="toggleMobileNav()" aria-label="Menu">☰</button>
+    <div class="mobile-nav-panel" id="mobileNavPanel">
+      <a href="#services" onclick="closeMobileNav()">Usinage bois</a>
+      <a href="#produits" onclick="closeMobileNav()">Produits</a>
+      <a href="formation.html" onclick="closeMobileNav()">Formation enfants</a>
+      <a href="#contact" onclick="closeMobileNav()">Contact</a>
+      <a href="#contactForm" class="nav-cta" onclick="closeMobileNav()">Demander un devis</a>
+      <button class="install-app-btn" id="installBtnMobile" onclick="installApp()" style="display:none;">📲 Installer l'app Android</button>
+    </div>
+  </nav>
+</header>
+
+<div style="position:relative;z-index:1;background:rgba(45,49,66,0.3);border-bottom:1px solid var(--line);padding:10px 32px;text-align:center;">
+  <span class="mono" style="font-size:0.8rem;color:rgba(var(--paper-rgb),0.7);">📍 <span data-field="address">Monastir 5000, Tunisie</span></span>
+  <a href="#" class="map-link" target="_blank" style="font-size:0.8rem;color:var(--orange);margin-left:10px;">Voir sur la carte →</a>
+</div>
+
+<section class="hero">
+  <div>
+    <div class="eyebrow">Usinage CNC bois · Innovate · Design · Create</div>
+    <h1 data-field="heroTitle">Chaque pièce en bois, <em>usinée</em> au dixième de millimètre.</h1>
+    <p data-field="heroText">Nejib CNC conçoit et découpe vos pièces bois sur commande numérique — panneaux, agencement, mobilier et pièces sur mesure.</p>
+    <div class="hero-actions">
+      <a href="#contactForm" class="btn-primary">Demander un devis</a>
+      <a href="formation.html" class="btn-outline">Découvrir la formation enfants</a>
+    </div>
+  </div>
+  <div class="toolpath-box">
+    <svg viewBox="0 0 400 400">
+      <rect x="0.5" y="0.5" width="399" height="399" class="toolpath-guide"/>
+      <line x1="0" y1="200" x2="400" y2="200" class="toolpath-guide" stroke-dasharray="3 6"/>
+      <line x1="200" y1="0" x2="200" y2="400" class="toolpath-guide" stroke-dasharray="3 6"/>
+      <path class="toolpath-path" d="M60,320 L60,120 L140,120 L140,200 L220,200 L220,80 L340,80 L340,180 L260,180 L260,260 L340,260 L340,340 L100,340 L100,300"/>
+      <circle cx="60" cy="320" r="4" class="toolpath-dot"/>
+      <circle cx="100" cy="300" r="4" class="toolpath-dot"/>
+    </svg>
+    <div class="coord-label">X 214.6 · Y 88.2 · Z -3.00</div>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="wrap">
+    <div class="stat"><div class="num">±0.1mm</div><div class="label">Tolérance d'usinage bois</div></div>
+    <div class="stat"><div class="num">150+</div><div class="label">Projets livrés</div></div>
+    <div class="stat"><div class="num">100%</div><div class="label">Découpe & usinage bois</div></div>
+    <div class="stat"><div class="num">48h</div><div class="label">Devis sous 48 heures</div></div>
+  </div>
+</div>
+
+<section id="prototypes" class="proto-block" style="display:none;padding-bottom:20px;">
+  <div class="section-head">
+    <div class="eyebrow">Prototypes</div>
+    <h2>Nos prototypes : la méthode d'assemblage</h2>
+    <p>Ouvrez un prototype pour voir, étape par étape, comment ses pièces s'assemblent.</p>
+  </div>
+  <div style="display:none;margin-bottom:20px;" id="addProtoWrap">
+    <button class="btn-small active" onclick="openProtoModal()">+ Ajouter un prototype</button>
+  </div>
+  <div class="products-viewer">
+    <button type="button" class="pv-arrow pv-prev" id="protoPrev" onclick="slideItems(-1,'protoGrid')" aria-label="Précédent">‹</button>
+    <div class="products-grid" id="protoGrid"></div>
+    <button type="button" class="pv-arrow pv-next" id="protoNext" onclick="slideItems(1,'protoGrid')" aria-label="Suivant">›</button>
+    <div class="pv-counter" id="protoCounter"></div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="section-head">
+    <div class="eyebrow">Ce que nous fabriquons</div>
+    <h2>Usinage bois sur mesure</h2>
+    <p data-field="servicesIntro">Du prototype unitaire à la petite série, en bois uniquement, chaque pièce part d'un plan et arrive prête à l'assemblage.</p>
+  </div>
+  <div style="display:none;margin-bottom:20px;" id="addServiceWrap">
+    <button class="btn-small active" onclick="openServiceModal()">+ Ajouter un service</button>
+  </div>
+  <div class="services-grid" id="servicesGrid"></div>
+</section>
+
+<div class="modal-overlay" id="protoModal">
+  <div class="modal-box">
+    <h3 id="protoModalTitle">Ajouter un prototype</h3>
+    <input type="hidden" id="editProtoId">
+    <div class="field">
+      <label for="pName">Titre</label>
+      <input id="pName" type="text" placeholder="Ex: Robot biped en MDF">
+    </div>
+    <div class="field">
+      <label for="pDesc">Description</label>
+      <textarea id="pDesc" placeholder="Matériau, nombre de pièces, principe d'assemblage..."></textarea>
+    </div>
+    <div class="field">
+      <label for="pImgFile">Photos (vous pouvez en choisir plusieurs)</label>
+      <input id="pImgFile" type="file" accept="image/*" multiple onchange="handleProtoImageSelect(event)">
+      <div id="pUploadStatus" style="font-size:0.78rem;color:rgba(var(--paper-rgb),0.5);margin-top:6px;"></div>
+      <div id="pPhotoList" class="photo-list"></div>
+    </div>
+    <div class="field">
+      <label for="pLink">Page d'assemblage (nom du fichier .html ou adresse web)</label>
+      <input id="pLink" type="text" placeholder="Ex: robot-biped-mdf.html">
+      <label for="pHtmlFile" style="margin-top:10px;display:block;">Ou chargez le fichier HTML ici (stocké dans Supabase)</label>
+      <input id="pHtmlFile" type="file" accept=".html,.htm,text/html" onchange="handleProtoHtmlSelect(event)">
+      <div id="pHtmlStatus" style="font-size:0.78rem;color:rgba(var(--paper-rgb),0.5);margin-top:6px;"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeProtoModal()">Annuler</button>
+      <button class="form-submit" style="flex:1;" onclick="saveProto()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="serviceModal">
+  <div class="modal-box">
+    <h3 id="serviceModalTitle">Ajouter un service</h3>
+    <input type="hidden" id="editServiceId">
+    <div class="field">
+      <label for="sName">Titre</label>
+      <input id="sName" type="text" placeholder="Ex: Découpe & usinage CNC bois">
+    </div>
+    <div class="field">
+      <label for="sDesc">Description</label>
+      <textarea id="sDesc" placeholder="Décrivez ce service..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeServiceModal()">Annuler</button>
+      <button class="form-submit" style="flex:1;" onclick="saveService()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="materials">
+  <div class="wrap">
+    <span class="material-tag">Bois massif</span>
+    <span class="material-tag">MDF</span>
+    <span class="material-tag">Contreplaqué</span>
+    <span class="material-tag">Panneaux mélaminés</span>
+    <span class="material-tag">Bois exotique</span>
+    <span class="material-tag">Placage</span>
+  </div>
+</div>
+
+<section id="produits">
+  <div class="section-head">
+    <div class="eyebrow">Nos réalisations</div>
+    <h2>Produits & tarifs</h2>
+    <p data-field="productsIntro">Une sélection de pièces déjà réalisées, avec leur prix indicatif. Contactez-nous pour une pièce sur mesure.</p>
+  </div>
+  <div class="products-toolbar">
+    <span></span>
+    <div id="adminToolbar" style="display:none;gap:10px;">
+      <button class="btn-small" id="settingsBtn" onclick="openSettingsModal()" style="display:none;">⚙ Paramètres</button>
+      <button class="btn-small" id="editToggleBtn" onclick="toggleEditMode()">Mode édition</button>
+    </div>
+  </div>
+  <div class="products-viewer">
+    <button type="button" class="pv-arrow pv-prev" id="pvPrev" onclick="slideItems(-1)" aria-label="Précédent">‹</button>
+    <div class="products-grid" id="itemsGrid"></div>
+    <button type="button" class="pv-arrow pv-next" id="pvNext" onclick="slideItems(1)" aria-label="Suivant">›</button>
+    <div class="pv-counter" id="itemsCounter"></div>
+  </div>
+  <div style="margin-top:20px;display:none;" id="addItemWrap">
+    <button class="btn-small active" onclick="openItemModal()">+ Ajouter un produit</button>
+  </div>
+</section>
+
+<div class="modal-overlay" id="itemModal">
+  <div class="modal-box">
+    <h3 id="modalTitle">Ajouter un produit</h3>
+    <input type="hidden" id="editId">
+    <div class="field">
+      <label for="iName">Nom du produit</label>
+      <input id="iName" type="text" placeholder="Ex: Table basse en chêne">
+    </div>
+    <div class="field">
+      <label for="iPrice">Prix (DT)</label>
+      <input id="iPrice" type="text" placeholder="Ex: 250">
+    </div>
+    <div class="field">
+      <label for="iImgFile">Photos (vous pouvez en choisir plusieurs)</label>
+      <input id="iImgFile" type="file" accept="image/*" multiple onchange="handleImageSelect(event)">
+      <div id="uploadStatus" style="font-size:0.78rem;color:rgba(var(--paper-rgb),0.5);margin-top:6px;"></div>
+      <div id="photoList" class="photo-list"></div>
+      <input id="iImg" type="hidden">
+    </div>
+    <div class="field">
+      <label for="iDesc">Description courte</label>
+      <textarea id="iDesc" placeholder="Bois, dimensions, finition..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeItemModal()">Annuler</button>
+      <button class="form-submit" style="flex:1;" onclick="saveItem()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal-box">
+    <h3>Paramètres</h3>
+
+    <label class="mono" style="font-size:0.72rem;color:rgba(var(--paper-rgb),0.55);letter-spacing:0.08em;text-transform:uppercase;display:block;margin-bottom:10px;">Logo du site</label>
+    <div class="field">
+      <input type="file" accept="image/*" onchange="handleBrandingUpload(event,'logo')">
+      <div id="logoUploadStatus" style="font-size:0.78rem;color:rgba(var(--paper-rgb),0.5);margin-top:6px;"></div>
+    </div>
+
+    <label class="mono" style="font-size:0.72rem;color:rgba(var(--paper-rgb),0.55);letter-spacing:0.08em;text-transform:uppercase;display:block;margin-bottom:10px;">Photo du formateur</label>
+    <div class="field">
+      <input type="file" accept="image/*" onchange="handleBrandingUpload(event,'portrait')">
+      <div id="portraitUploadStatus" style="font-size:0.78rem;color:rgba(var(--paper-rgb),0.5);margin-top:6px;"></div>
+    </div>
+
+    <label class="mono" style="font-size:0.72rem;color:rgba(var(--paper-rgb),0.55);letter-spacing:0.08em;text-transform:uppercase;display:block;margin-bottom:10px;">Thème de couleurs</label>
+    <div id="themeSwatches" style="display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap;"></div>
+
+    <label class="mono" style="font-size:0.72rem;color:rgba(var(--paper-rgb),0.55);letter-spacing:0.08em;text-transform:uppercase;display:block;margin-bottom:10px;">Contenu du site</label>
+    <div class="field">
+      <label for="cHeroTitle">Titre principal</label>
+      <textarea id="cHeroTitle"></textarea>
+    </div>
+    <div class="field">
+      <label for="cHeroText">Texte de présentation</label>
+      <textarea id="cHeroText"></textarea>
+    </div>
+    <div class="field">
+      <label for="cServicesIntro">Intro section "Usinage bois"</label>
+      <textarea id="cServicesIntro"></textarea>
+    </div>
+    <div class="field">
+      <label for="cProductsIntro">Intro section "Produits"</label>
+      <textarea id="cProductsIntro"></textarea>
+    </div>
+    <div class="field">
+      <label for="cContactIntro">Texte de la section Contact</label>
+      <textarea id="cContactIntro"></textarea>
+    </div>
+    <div class="field">
+      <label for="cFooterCopyright">Pied de page — copyright</label>
+      <input id="cFooterCopyright" type="text">
+    </div>
+    <div class="field">
+      <label for="cFooterTagline">Pied de page — phrase</label>
+      <input id="cFooterTagline" type="text">
+    </div>
+    <button class="btn-small" style="width:100%;margin-bottom:24px;" onclick="saveContentInfo()">Enregistrer le contenu</button>
+
+    <label class="mono" style="font-size:0.72rem;color:rgba(var(--paper-rgb),0.55);letter-spacing:0.08em;text-transform:uppercase;display:block;margin-bottom:10px;">Coordonnées de contact</label>
+    <div class="field">
+      <label for="cPhone">Téléphone</label>
+      <input id="cPhone" type="text">
+    </div>
+    <div class="field">
+      <label for="cEmail">E-mail</label>
+      <input id="cEmail" type="email">
+    </div>
+    <div class="field">
+      <label for="cAddress">Adresse / Localisation</label>
+      <input id="cAddress" type="text" placeholder="Ex: Monastir 5000, Tunisie">
+    </div>
+    <div class="field">
+      <label for="cMapUrl">Lien Google Maps</label>
+      <input id="cMapUrl" type="text" placeholder="https://maps.app.goo.gl/...">
+    </div>
+    <button class="btn-small" style="width:100%;margin-bottom:24px;" onclick="saveContactInfo()">Enregistrer les coordonnées</button>
+
+    <label class="mono" style="font-size:0.72rem;color:rgba(var(--paper-rgb),0.55);letter-spacing:0.08em;text-transform:uppercase;display:block;margin-bottom:10px;">Changer le mot de passe d'édition</label>
+    <div class="field">
+      <label for="oldPw">Mot de passe actuel</label>
+      <input id="oldPw" type="password">
+    </div>
+    <div class="field">
+      <label for="newPw">Nouveau mot de passe</label>
+      <input id="newPw" type="password">
+    </div>
+    <button class="btn-small" style="width:100%;margin-bottom:8px;" onclick="changePassword()">Enregistrer le mot de passe</button>
+
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeSettingsModal()">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<section id="contact" class="contact">
+  <div class="contact-grid">
+    <div class="contact-info">
+      <div class="eyebrow">Parlons de votre projet</div>
+      <h2>Un plan, une pièce, une question ?</h2>
+      <p data-field="contactIntro">Pièce en bois sur mesure ou inscription au stage d'été pour votre enfant — contactez-nous directement par téléphone.</p>
+      <div class="contact-detail">
+        <div class="label">Téléphone</div>
+        <div class="value" data-field="phone">55 597 555</div>
+      </div>
+      <div class="contact-detail">
+        <div class="label">E-mail</div>
+        <div class="value" data-field="email">contact@nejibcnc.com</div>
+      </div>
+      <div class="contact-detail">
+        <div class="label">Formateur / Responsable</div>
+        <div class="value">Nejib Kalboussi</div>
+      </div>
+      <div class="contact-detail">
+        <div class="label">Atelier</div>
+        <div class="value" data-field="address">Monastir 5000, Tunisie</div>
+        <a href="#" class="map-link" target="_blank" style="font-size:0.85rem;color:var(--orange);display:inline-block;margin-top:6px;">Voir sur la carte →</a>
+      </div>
+      <div class="map-embed-box">
+        <iframe id="mapEmbed" src="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      </div>
+    </div>
+    <form id="contactForm" onsubmit="handleContactSubmit(event)">
+      <div id="selectedItemNotice" style="font-size:0.85rem;color:var(--orange);margin-bottom:6px;"></div>
+      <input type="hidden" id="selectedItem">
+      <div class="field">
+        <label for="name">Nom</label>
+        <input id="name" type="text" required>
+      </div>
+      <div class="field">
+        <label for="quotePhone">Téléphone (optionnel)</label>
+        <input id="quotePhone" type="tel" placeholder="Ex: 55 123 456">
+      </div>
+      <div class="field">
+        <label for="email">E-mail</label>
+        <input id="email" type="email">
+      </div>
+      <div class="field">
+        <label for="msg">Votre projet</label>
+        <textarea id="msg" placeholder="Matière, dimensions, délai souhaité..."></textarea>
+      </div>
+      <button type="submit" class="form-submit">Envoyer la demande</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+
+  <p data-field="footerCopyright">© 2026 Nejib CNC — Innovate · Design · Create</p>
+  <p class="mono" data-field="footerTagline">Fait avec précision.</p>
+</footer>
+
+<script>
+  const TABLE_NAME = "products";
+  const ITEM_LABEL = "produit";
+  const QUOTE_BUTTON_LABEL = "Demander un devis";
+  const CONTACT_SECTION_ID = "contact";
+  const SUPABASE_URL = "https://slrizmuusntmmrbjmary.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_jloJ_XGNLp-b0oosFWin6Q_CwoFXobk";
+  let supabaseClient = null;
+  try{
+    if(window.supabase){ supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }
+  }catch(e){ console.error("Supabase init failed:", e); }
+
+  const DEFAULTS = { password:"nejib2026", phone:"55 597 555", email:"contact@nejibcnc.com", address:"Monastir 5000, Tunisie", mapUrl:"https://maps.app.goo.gl/ggxgxQbhzP5ALLFD7", theme:"blanc", logo:"./assets/logo-nejib-cnc.png", portrait:"./assets/nejib-portrait.jpg" };
+  let settingsCache = { ...DEFAULTS };
+  let editMode = false;
+
+  const themes = {
+    atelier: {name:"Atelier (bleu/orange)", navy:"#0B2545", navyDark:"#071A33", orange:"#FF6B35", brass:"#D4A24C", gunmetal:"#2D3142", paper:"#F2EFE9", paperRgb:"242,239,233", btnText:"#071A33"},
+    foret:   {name:"Forêt (vert bois)",     navy:"#1B3A2B", navyDark:"#0F2419", orange:"#C97B3D", brass:"#8FA876", gunmetal:"#2E3D30", paper:"#F2EFE9", paperRgb:"242,239,233", btnText:"#0F2419"},
+    terre:   {name:"Terre cuite",           navy:"#3A2317", navyDark:"#23140C", orange:"#E0763B", brass:"#C9A15A", gunmetal:"#4A3628", paper:"#F2EFE9", paperRgb:"242,239,233", btnText:"#23140C"},
+    ardoise: {name:"Ardoise (gris/violet)", navy:"#2B2D42", navyDark:"#1A1B2E", orange:"#D62839", brass:"#8D99AE", gunmetal:"#3D3E56", paper:"#F2EFE9", paperRgb:"242,239,233", btnText:"#1A1B2E"},
+    or:      {name:"Noir & or",             navy:"#1A1A1A", navyDark:"#0D0D0D", orange:"#D4AF37", brass:"#B8860B", gunmetal:"#2B2B2B", paper:"#F2EFE9", paperRgb:"242,239,233", btnText:"#0D0D0D"},
+    blanc:   {name:"Blanc professionnel",   navy:"#FFFFFF", navyDark:"#F6F5F2", orange:"#1D4E89", brass:"#B8860B", gunmetal:"#EFEDE8", paper:"#1A1A1A", paperRgb:"26,26,26", btnText:"#FFFFFF"}
+  };
+
+  async function loadSettings(){
+    try{
+      const cached = localStorage.getItem('nejibcnc_settings_cache');
+      if(cached) settingsCache = { ...settingsCache, ...JSON.parse(cached) };
+    }catch(e){}
+    if(!supabaseClient) return;
+    try{
+      const { data, error } = await supabaseClient.from('settings').select('*');
+      if(!error && data){
+        data.forEach(row => settingsCache[row.key] = row.value);
+        localStorage.setItem('nejibcnc_settings_cache', JSON.stringify(settingsCache));
+      }
+    }catch(e){ console.error("Could not load settings from database:", e); }
+  }
+
+  async function saveSetting(key, value){
+    settingsCache[key] = value;
+    localStorage.setItem('nejibcnc_settings_cache', JSON.stringify(settingsCache));
+    if(!supabaseClient) return false;
+    try{
+      const { error } = await supabaseClient.from('settings').upsert({ key, value });
+      if(error){ console.error(error); return false; }
+      return true;
+    }catch(e){ console.error(e); return false; }
+  }
+
+  function applyTheme(key){
+    const t = themes[key] || themes.atelier;
+    const r = document.documentElement.style;
+    r.setProperty('--navy', t.navy);
+    r.setProperty('--navy-dark', t.navyDark);
+    r.setProperty('--orange', t.orange);
+    r.setProperty('--brass', t.brass);
+    r.setProperty('--gunmetal', t.gunmetal);
+    r.setProperty('--paper', t.paper);
+    r.setProperty('--paper-rgb', t.paperRgb);
+    r.setProperty('--btn-text', t.btnText);
+    renderThemeSwatches(key);
+  }
+
+  function renderThemeSwatches(active){
+    const wrap = document.getElementById('themeSwatches');
+    if(!wrap) return;
+    wrap.innerHTML = "";
+    Object.keys(themes).forEach(key=>{
+      const t = themes[key];
+      const btn = document.createElement('button');
+      btn.title = t.name;
+      btn.onclick = ()=>{ applyTheme(key); saveSetting('theme', key); };
+      btn.style.cssText = `width:44px;height:44px;border-radius:50%;cursor:pointer;
+        background:linear-gradient(135deg, ${t.navy} 50%, ${t.orange} 50%);
+        border:2px solid ${active===key ? '#fff' : 'transparent'};`;
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderContactInfo(){
+    document.querySelectorAll('[data-field="phone"]').forEach(el=> el.textContent = settingsCache.phone);
+    document.querySelectorAll('[data-field="email"]').forEach(el=> el.textContent = settingsCache.email);
+    document.querySelectorAll('[data-field="address"]').forEach(el=> el.textContent = settingsCache.address);
+    document.querySelectorAll('.map-link').forEach(el=> el.href = settingsCache.mapUrl || DEFAULTS.mapUrl);
+    const mapEmbed = document.getElementById('mapEmbed');
+    if(mapEmbed){
+      const addr = settingsCache.address || DEFAULTS.address;
+      mapEmbed.src = `https://maps.google.com/maps?q=${encodeURIComponent('Nejib CNC, ' + addr)}&z=15&output=embed`;
+    }
+  }
+
+  function renderContentBlocks(){
+    if(settingsCache.heroTitle) document.querySelectorAll('[data-field="heroTitle"]').forEach(el=> el.textContent = settingsCache.heroTitle);
+    if(settingsCache.heroText) document.querySelectorAll('[data-field="heroText"]').forEach(el=> el.textContent = settingsCache.heroText);
+    if(settingsCache.introText) document.querySelectorAll('[data-field="introText"]').forEach(el=> el.textContent = settingsCache.introText);
+    if(settingsCache.servicesIntro) document.querySelectorAll('[data-field="servicesIntro"]').forEach(el=> el.textContent = settingsCache.servicesIntro);
+    if(settingsCache.productsIntro) document.querySelectorAll('[data-field="productsIntro"]').forEach(el=> el.textContent = settingsCache.productsIntro);
+    if(settingsCache.contactIntro) document.querySelectorAll('[data-field="contactIntro"]').forEach(el=> el.textContent = settingsCache.contactIntro);
+    if(settingsCache.inscriptionIntro) document.querySelectorAll('[data-field="inscriptionIntro"]').forEach(el=> el.textContent = settingsCache.inscriptionIntro);
+    if(settingsCache.footerCopyright) document.querySelectorAll('[data-field="footerCopyright"]').forEach(el=> el.textContent = settingsCache.footerCopyright);
+    if(settingsCache.footerTagline) document.querySelectorAll('[data-field="footerTagline"]').forEach(el=> el.textContent = settingsCache.footerTagline);
+  }
+
+  function renderBranding(){
+    document.querySelectorAll('[data-field="logo"]').forEach(el=> el.src = settingsCache.logo || DEFAULTS.logo);
+    document.querySelectorAll('[data-field="portrait"]').forEach(el=> el.src = settingsCache.portrait || DEFAULTS.portrait);
+  }
+
+  async function handleBrandingUpload(event, key){
+    const file = event.target.files[0];
+    if(!file) return;
+    const statusEl = document.getElementById(key+'UploadStatus');
+    if(!supabaseClient){
+      statusEl.textContent = "Connexion à la base de données indisponible.";
+      return;
+    }
+    statusEl.textContent = "Compression de l'image...";
+    let blob;
+    try{
+      blob = await compressImage(file, 800, 0.85);
+    }catch(e){
+      console.error("Compression failed, using original file:", e);
+      blob = file;
+    }
+    statusEl.textContent = "Envoi en cours...";
+    const path = `branding/${key}-${Date.now()}.jpg`;
+    try{
+      const { error: uploadError } = await supabaseClient.storage.from('images').upload(path, blob, { upsert: true, contentType: 'image/jpeg' });
+      if(uploadError){
+        statusEl.textContent = "Erreur d'envoi : " + uploadError.message;
+        return;
+      }
+      const { data } = supabaseClient.storage.from('images').getPublicUrl(path);
+      await saveSetting(key, data.publicUrl);
+      renderBranding();
+      statusEl.textContent = "Photo compressée et mise à jour ✓";
+    }catch(e){
+      console.error(e);
+      statusEl.textContent = "Erreur réseau lors de l'envoi.";
+    }
+  }
+
+
+  function fieldVal(cacheKey, selector){
+    if(settingsCache[cacheKey]) return settingsCache[cacheKey];
+    const el = document.querySelector(selector);
+    return el ? el.textContent.trim() : '';
+  }
+  function openSettingsModal(){
+    document.getElementById('settingsModal').classList.add('open');
+    renderThemeSwatches(settingsCache.theme || 'atelier');
+    document.getElementById('cPhone').value = settingsCache.phone;
+    document.getElementById('cEmail').value = settingsCache.email;
+    document.getElementById('cAddress').value = settingsCache.address || DEFAULTS.address;
+    document.getElementById('cMapUrl').value = settingsCache.mapUrl || DEFAULTS.mapUrl;
+    document.getElementById('cHeroTitle').value = fieldVal('heroTitle', '[data-field="heroTitle"]');
+    document.getElementById('cHeroText').value = fieldVal('heroText', '[data-field="heroText"]');
+    document.getElementById('cServicesIntro').value = fieldVal('servicesIntro', '[data-field="servicesIntro"]');
+    document.getElementById('cProductsIntro').value = fieldVal('productsIntro', '[data-field="productsIntro"]');
+    document.getElementById('cContactIntro').value = fieldVal('contactIntro', '[data-field="contactIntro"]');
+    document.getElementById('cFooterCopyright').value = fieldVal('footerCopyright', '[data-field="footerCopyright"]');
+    document.getElementById('cFooterTagline').value = fieldVal('footerTagline', '[data-field="footerTagline"]');
+  }
+  function closeSettingsModal(){
+    document.getElementById('settingsModal').classList.remove('open');
+    document.getElementById('oldPw').value = "";
+    document.getElementById('newPw').value = "";
+  }
+
+  async function saveContentInfo(){
+    const heroTitle = document.getElementById('cHeroTitle').value.trim();
+    const heroText = document.getElementById('cHeroText').value.trim();
+    const servicesIntro = document.getElementById('cServicesIntro').value.trim();
+    const productsIntro = document.getElementById('cProductsIntro').value.trim();
+    const contactIntro = document.getElementById('cContactIntro').value.trim();
+    const footerCopyright = document.getElementById('cFooterCopyright').value.trim();
+    const footerTagline = document.getElementById('cFooterTagline').value.trim();
+    if(heroTitle) await saveSetting('heroTitle', heroTitle);
+    if(heroText) await saveSetting('heroText', heroText);
+    if(servicesIntro) await saveSetting('servicesIntro', servicesIntro);
+    if(productsIntro) await saveSetting('productsIntro', productsIntro);
+    if(contactIntro) await saveSetting('contactIntro', contactIntro);
+    if(footerCopyright) await saveSetting('footerCopyright', footerCopyright);
+    if(footerTagline) await saveSetting('footerTagline', footerTagline);
+    renderContentBlocks();
+    alert("Contenu mis à jour et synchronisé.");
+  }
+
+  async function saveContactInfo(){
+    const phone = document.getElementById('cPhone').value.trim();
+    const email = document.getElementById('cEmail').value.trim();
+    const address = document.getElementById('cAddress').value.trim();
+    const mapUrl = document.getElementById('cMapUrl').value.trim();
+    if(!phone){ alert("Le téléphone ne peut pas être vide."); return; }
+    await saveSetting('phone', phone);
+    await saveSetting('email', email || DEFAULTS.email);
+    await saveSetting('address', address || DEFAULTS.address);
+    await saveSetting('mapUrl', mapUrl || DEFAULTS.mapUrl);
+    renderContactInfo();
+    alert("Coordonnées mises à jour et synchronisées.");
+  }
+
+  async function changePassword(){
+    const oldPw = document.getElementById('oldPw').value;
+    const newPw = document.getElementById('newPw').value;
+    if(oldPw !== settingsCache.password){ alert("Mot de passe actuel incorrect."); return; }
+    if(!newPw || newPw.length < 4){ alert("Le nouveau mot de passe doit faire au moins 4 caractères."); return; }
+    await saveSetting('password', newPw);
+    alert("Mot de passe mis à jour et synchronisé.");
+    document.getElementById('oldPw').value = "";
+    document.getElementById('newPw').value = "";
+  }
+
+  async function toggleEditMode(){
+    if(!editMode){
+      const pw = prompt("Mot de passe pour activer le mode édition :");
+      if(pw === null) return;
+      if(pw !== settingsCache.password){ alert("Mot de passe incorrect."); return; }
+      editMode = true;
+    } else {
+      editMode = false;
+    }
+    document.getElementById('editToggleBtn').classList.toggle('active', editMode);
+    document.getElementById('editToggleBtn').textContent = editMode ? "Quitter le mode édition" : "Mode édition";
+    document.getElementById('addItemWrap').style.display = editMode ? 'block' : 'none';
+    document.getElementById('addServiceWrap').style.display = editMode ? 'block' : 'none';
+    document.getElementById('addProtoWrap').style.display = editMode ? 'block' : 'none';
+    document.getElementById('settingsBtn').style.display = editMode ? 'inline-block' : 'none';
+    renderItems();
+    renderServices();
+    renderProtos();
+  }
+
+  async function handleContactSubmit(event){
+    event.preventDefault();
+    const name = document.getElementById('name').value.trim();
+    const phone = document.getElementById('quotePhone').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const msg = document.getElementById('msg').value.trim();
+
+    let fullMessage = msg;
+    if(selectedItemData){
+      let itemLine = `Details\nInterested by ${selectedItemData.name}\nQty ${selectedItemData.qty}`;
+      if(selectedItemData.hasPrice) itemLine += `\nTotal ${selectedItemData.total} DT`;
+      if(selectedItemData && selectedItemData.imgs && selectedItemData.imgs.length) itemLine += '\n' + selectedItemData.imgs.join('\n');
+      fullMessage = itemLine + (msg ? `\n${msg}` : '');
+    }
+
+    await saveInquiry(name, phone || email, fullMessage + (email ? `\nEmail ${email}` : ''), 'site-produits');
+
+    const waPhone = getWhatsAppNumber();
+    const waText = encodeURIComponent(`Hello👏\nMy name is ${name}${phone ? `\nTel ${phone}` : ''}${email ? `\nEmail ${email}` : ''}\n${fullMessage}`);
+    window.open(`https://wa.me/${waPhone}?text=${waText}`, '_blank');
+
+    alert("Merci ! Votre demande a été enregistrée. Vous allez être redirigé(e) vers WhatsApp pour l'envoyer directement à Nejib CNC.");
+    event.target.reset();
+    document.getElementById('selectedItem').value = "";
+    document.getElementById('selectedItemNotice').textContent = "";
+    selectedItemData = null;
+  }
+
+  function updateItemTotal(id){
+    const item = itemsCache.find(x=>String(x.id)===String(id));
+    if(!item) return;
+    const priceNum = parseFloat((item.price||'').toString().replace(',','.'));
+    if(isNaN(priceNum)) return;
+    const qtyInput = document.getElementById('qty-'+id);
+    const totalEl = document.getElementById('total-'+id);
+    const qty = Math.max(1, parseInt(qtyInput.value)||1);
+    if(totalEl) totalEl.textContent = `${(priceNum*qty).toFixed(2).replace(/\.00$/,'')} DT`;
+  }
+
+  function requestQuote(id){
+    const item = itemsCache.find(x=>String(x.id)===String(id));
+    if(!item) return;
+    const qtyInput = document.getElementById('qty-'+id);
+    const qty = qtyInput ? Math.max(1, parseInt(qtyInput.value)||1) : 1;
+    const priceNum = parseFloat((item.price||'').toString().replace(',','.'));
+    const hasPrice = !isNaN(priceNum);
+    const total = hasPrice ? (priceNum*qty) : null;
+
+    selectedItemData = { name: item.name, qty, total, imgs: parsePhotos(item.img), hasPrice };
+
+    const hidden = document.getElementById('selectedItem');
+    const notice = document.getElementById('selectedItemNotice');
+    if(hidden) hidden.value = item.name;
+    if(notice) notice.textContent = item.name;
+
+    const msgEl = document.getElementById('msg');
+    if(msgEl){
+      msgEl.value = item.name;
+    }
+
+    const formEl = document.getElementById('contactForm');
+    if(formEl) formEl.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  function getWhatsAppNumber(){
+    let digits = (settingsCache.phone || DEFAULTS.phone).replace(/\D/g,'');
+    if(!digits.startsWith('216')) digits = '216' + digits;
+    return digits;
+  }
+
+  async function saveInquiry(name, contact, message, source){
+    if(!supabaseClient) return;
+    try{
+      await supabaseClient.from('inquiries').insert([{ name, contact, message, source }]);
+    }catch(e){ console.error("Could not save inquiry:", e); }
+  }
+
+  function compressImage(file, maxDim, quality){
+    return new Promise((resolve, reject)=>{
+      const reader = new FileReader();
+      reader.onload = (e)=>{
+        const img = new Image();
+        img.onload = ()=>{
+          let { width, height } = img;
+          if(width > maxDim || height > maxDim){
+            if(width > height){ height = Math.round(height * (maxDim / width)); width = maxDim; }
+            else { width = Math.round(width * (maxDim / height)); height = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width; canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          canvas.toBlob((blob)=>{
+            if(blob) resolve(blob); else reject(new Error('Compression échouée'));
+          }, 'image/jpeg', quality);
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  let photos = [];
+  function parsePhotos(str){ return (str||"").split('|').map(s=>s.trim()).filter(Boolean); }
+  function setPhotos(arr){ photos = arr.slice(); renderPhotoList(); const el=document.getElementById('uploadStatus'); if(el) el.textContent=""; const f=document.getElementById('iImgFile'); if(f) f.value=""; }
+  function renderPhotoList(){
+    const box = document.getElementById('photoList');
+    if(!box) return;
+    box.innerHTML = photos.map((u,i)=>`<div class="photo-thumb"><img src="${escapeAttr(u)}" alt=""><button type="button" onclick="removePhoto(${i})" aria-label="Retirer">×</button>${i===0?'<span>Principale</span>':''}</div>`).join('');
+  }
+  function removePhoto(i){ photos.splice(i,1); renderPhotoList(); }
+  function swapMain(btn){
+    const card = btn.closest('.product-card');
+    const main = card.querySelector('img.product-img');
+    if(main) main.src = btn.querySelector('img').src;
+    card.querySelectorAll('.thumbs button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  async function handleImageSelect(event){
+    const files = Array.from(event.target.files || []);
+    if(!files.length) return;
+    const statusEl = document.getElementById('uploadStatus');
+    if(!supabaseClient){
+      statusEl.textContent = "Connexion à la base de données indisponible.";
+      return;
+    }
+    let ok = 0, fail = 0;
+    for(let i=0;i<files.length;i++){
+      statusEl.textContent = `Envoi de la photo ${i+1}/${files.length}...`;
+      let blob;
+      try{ blob = await compressImage(files[i], 1280, 0.82); }
+      catch(e){ console.error("Compression failed, using original file:", e); blob = files[i]; }
+      const path = `${TABLE_NAME}/${Date.now()}-${i}-${Math.random().toString(36).slice(2,6)}.jpg`;
+      try{
+        const { error: uploadError } = await supabaseClient.storage.from('images').upload(path, blob, { upsert: true, contentType: 'image/jpeg' });
+        if(uploadError){ console.error(uploadError); fail++; continue; }
+        const { data } = supabaseClient.storage.from('images').getPublicUrl(path);
+        photos.push(data.publicUrl);
+        ok++;
+        renderPhotoList();
+      }catch(e){ console.error(e); fail++; }
+    }
+    statusEl.textContent = fail ? `${ok} photo(s) envoyée(s) ✓, ${fail} échec(s).` : `${ok} photo(s) compressée(s) et envoyée(s) ✓`;
+    event.target.value = "";
+  }
+
+  function toggleMobileNav(){
+    document.getElementById('mobileNavPanel').classList.toggle('open');
+  }
+  function closeMobileNav(){
+    document.getElementById('mobileNavPanel').classList.remove('open');
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str==null? "" : str;
+    return d.innerHTML;
+  }
+  function escapeAttr(str){ return escapeHtml(str).replace(/"/g,'&quot;'); }
+
+  let itemsCache = [];
+  let selectedItemData = null;
+
+  async function loadItems(){
+    if(!supabaseClient){
+      document.getElementById('itemsGrid').innerHTML = '<div class="product-empty">Connexion à la base de données indisponible pour le moment.</div>';
+      return [];
+    }
+    try{
+      const { data, error } = await supabaseClient.from(TABLE_NAME).select('*').order('created_at', { ascending: true });
+      if(error){
+        console.error(error);
+        document.getElementById('itemsGrid').innerHTML = '<div class="product-empty">Impossible de charger les données.</div>';
+        return [];
+      }
+      itemsCache = data;
+      return data;
+    }catch(e){
+      console.error(e);
+      document.getElementById('itemsGrid').innerHTML = '<div class="product-empty">Connexion réseau indisponible.</div>';
+      return [];
+    }
+  }
+
+  function slideItems(dir, gid){
+    const g = document.getElementById(gid || 'itemsGrid');
+    g.scrollBy({ left: dir * g.clientWidth, behavior: 'smooth' });
+  }
+  function updateSlider(gid, pid, nid, cid){
+    const g = document.getElementById(gid || 'itemsGrid');
+    if(!g) return;
+    const n = g.querySelectorAll('.product-card').length;
+    const i = Math.min(n-1, Math.max(0, Math.round(g.scrollLeft / (g.clientWidth||1))));
+    document.getElementById(pid || 'pvPrev').style.display = (n>1 && i>0) ? 'flex' : 'none';
+    document.getElementById(nid || 'pvNext').style.display = (n>1 && i<n-1) ? 'flex' : 'none';
+    document.getElementById(cid || 'itemsCounter').textContent = n>1 ? `${i+1} / ${n}` : '';
+  }
+  function updateProtoSlider(){ updateSlider('protoGrid','protoPrev','protoNext','protoCounter'); }
+  document.addEventListener('DOMContentLoaded', ()=>{
+    const g=document.getElementById('itemsGrid'); if(g) g.addEventListener('scroll', ()=>requestAnimationFrame(()=>updateSlider()));
+    const p=document.getElementById('protoGrid'); if(p) p.addEventListener('scroll', ()=>requestAnimationFrame(updateProtoSlider));
+  });
+
+  async function renderItems(){
+    const list = await loadItems();
+    const grid = document.getElementById('itemsGrid');
+    grid.innerHTML = "";
+    if(list.length === 0){
+      grid.innerHTML = `<div class="product-empty">Aucun ${ITEM_LABEL} pour le moment.</div>`;
+      updateSlider();
+      return;
+    }
+    list.forEach(p=>{
+      const card = document.createElement('div');
+      card.className = 'product-card';
+      const plist = parsePhotos(p.img);
+      const imgHtml = plist.length
+        ? `<img class="product-img" src="${escapeAttr(plist[0])}" alt="${escapeAttr(p.name)}">` + (plist.length>1 ? `<div class="thumbs">${plist.map((u,i)=>`<button type="button" class="${i===0?'active':''}" onclick="swapMain(this)"><img src="${escapeAttr(u)}" alt=""></button>`).join('')}</div>` : '')
+        : `<div class="product-img" style="display:flex;align-items:center;justify-content:center;color:rgba(var(--paper-rgb),0.25);font-family:'IBM Plex Mono';font-size:0.75rem;">Pas d'image</div>`;
+      const priceHtml = p.price ? `<div class="product-price">${escapeHtml(p.price)}</div>` : '';
+      const priceNum = parseFloat((p.price||'').toString().replace(',','.'));
+      const hasNumericPrice = !isNaN(priceNum);
+      const qtyId = `qty-${p.id}`;
+      const totalId = `total-${p.id}`;
+      const qtyRowHtml = `
+        <div style="display:flex;align-items:center;gap:10px;margin:10px 0;">
+          <label style="font-size:0.72rem;color:rgba(var(--paper-rgb),0.55);font-family:'IBM Plex Mono';text-transform:uppercase;letter-spacing:0.05em;">Quantité</label>
+          <input type="number" min="1" value="1" id="${qtyId}" oninput="updateItemTotal('${p.id}')"
+            style="width:64px;padding:7px;background:rgba(var(--paper-rgb),0.04);border:1px solid var(--line);color:var(--paper);font-family:'IBM Plex Sans';">
+          ${hasNumericPrice ? `<span id="${totalId}" style="font-family:'Rajdhani';font-weight:700;color:var(--orange);font-size:1.05rem;">${priceNum} DT</span>` : ''}
+        </div>`;
+      card.innerHTML = `
+        ${imgHtml}
+        <div class="product-body">
+          <div class="product-name">${escapeHtml(p.name)}</div>
+          <div class="product-desc">${escapeHtml(p.description||"")}</div>
+          ${priceHtml}
+          ${qtyRowHtml}
+          <div class="product-actions" style="display:flex;">
+            <button onclick="requestQuote('${p.id}')" style="border-color:var(--orange);color:var(--orange);">${QUOTE_BUTTON_LABEL}</button>
+          </div>
+          <div class="product-actions" style="display:${editMode?'flex':'none'};margin-top:8px;">
+            <button onclick="openItemModal('${p.id}')">Modifier</button>
+            <button onclick="deleteItem('${p.id}')">Supprimer</button>
+          </div>
+        </div>`;
+      grid.appendChild(card);
+    });
+    updateSlider();
+  }
+
+  function openItemModal(id){
+    document.getElementById('itemModal').classList.add('open');
+    document.getElementById('editId').value = id || "";
+    if(id){
+      const p = itemsCache.find(x=>String(x.id)===String(id));
+      document.getElementById('modalTitle').textContent = "Modifier";
+      document.getElementById('iName').value = p.name;
+      document.getElementById('iPrice').value = p.price||"";
+      setPhotos(parsePhotos(p.img));
+      document.getElementById('iDesc').value = p.description||"";
+    } else {
+      document.getElementById('modalTitle').textContent = "Ajouter";
+      document.getElementById('iName').value = "";
+      document.getElementById('iPrice').value = "";
+      setPhotos([]);
+      document.getElementById('iDesc').value = "";
+    }
+  }
+  function closeItemModal(){ document.getElementById('itemModal').classList.remove('open'); }
+
+  async function saveItem(){
+    const name = document.getElementById('iName').value.trim();
+    if(!name){ alert("Le nom est obligatoire."); return; }
+    const price = document.getElementById('iPrice').value.trim();
+    const img = photos.join('|');
+    const description = document.getElementById('iDesc').value.trim();
+    const editId = document.getElementById('editId').value;
+    let error;
+    if(editId){
+      ({ error } = await supabaseClient.from(TABLE_NAME).update({ name, price, img, description }).eq('id', editId));
+    } else {
+      ({ error } = await supabaseClient.from(TABLE_NAME).insert([{ name, price, img, description }]));
+    }
+    if(error){ alert("Erreur lors de l'enregistrement : " + error.message); return; }
+    closeItemModal();
+    renderItems();
+  }
+
+  async function deleteItem(id){
+    if(!confirm("Supprimer cet élément ?")) return;
+    const { error } = await supabaseClient.from(TABLE_NAME).delete().eq('id', id);
+    if(error){ alert("Erreur lors de la suppression : " + error.message); return; }
+    renderItems();
+  }
+
+  let servicesCache = [];
+
+  async function loadServices(){
+    if(!supabaseClient){
+      document.getElementById('servicesGrid').innerHTML = '<div class="product-empty">Connexion à la base de données indisponible.</div>';
+      return [];
+    }
+    try{
+      const { data, error } = await supabaseClient.from('services').select('*').order('created_at', { ascending: true });
+      if(error){
+        console.error(error);
+        document.getElementById('servicesGrid').innerHTML = '<div class="product-empty">Impossible de charger les services.</div>';
+        return [];
+      }
+      servicesCache = data;
+      return data;
+    }catch(e){
+      console.error(e);
+      document.getElementById('servicesGrid').innerHTML = '<div class="product-empty">Connexion réseau indisponible.</div>';
+      return [];
+    }
+  }
+
+  /* PROTOTYPES (stockés dans la table settings, clé "prototypes") */
+  let protoCache = [];
+  let protoPhotos = [];
+  function loadProtos(){
+    try{
+      const v = settingsCache.prototypes;
+      protoCache = v ? (typeof v === 'string' ? JSON.parse(v) : v) : [];
+      if(!Array.isArray(protoCache)) protoCache = [];
+    }catch(e){ protoCache = []; }
+  }
+  function protoHref(l){
+    l = (l||'').trim();
+    if(!l) return '';
+    return /^https?:\/\//i.test(l) ? l : l.replace(/^\/+/, '');
+  }
+  function renderProtos(){
+    loadProtos();
+    const block = document.getElementById('prototypes');
+    const grid = document.getElementById('protoGrid');
+    block.style.display = (protoCache.length || editMode) ? 'block' : 'none';
+    grid.innerHTML = "";
+    if(!protoCache.length){
+      grid.innerHTML = '<div class="product-empty">Aucun prototype pour le moment.</div>';
+      updateProtoSlider();
+      return;
+    }
+    protoCache.forEach(p=>{
+      const plist = parsePhotos(p.img);
+      const imgHtml = plist.length
+        ? `<img class="product-img" src="${escapeAttr(plist[0])}" alt="${escapeAttr(p.name)}">` + (plist.length>1 ? `<div class="thumbs">${plist.map((u,i)=>`<button type="button" class="${i===0?'active':''}" onclick="swapMain(this)"><img src="${escapeAttr(u)}" alt=""></button>`).join('')}</div>` : '')
+        : `<div class="product-img" style="display:flex;align-items:center;justify-content:center;color:rgba(var(--paper-rgb),0.25);font-family:'IBM Plex Mono';font-size:0.75rem;">Pas d'image</div>`;
+      const href = protoHref(p.link);
+      const card = document.createElement('div');
+      card.className = 'product-card proto-card';
+      card.innerHTML = `
+        ${imgHtml}
+        <div class="product-body">
+          <div class="product-name">${escapeHtml(p.name)}</div>
+          <div class="product-desc">${escapeHtml(p.description||"")}</div>
+          ${href ? `<a class="proto-open" href="${escapeAttr(href)}" target="_blank" rel="noopener">Voir la méthode d'assemblage →</a>` : ''}
+          <div class="product-actions" style="display:${editMode?'flex':'none'};margin-top:8px;">
+            <button onclick="openProtoModal('${p.id}')">Modifier</button>
+            <button onclick="deleteProto('${p.id}')">Supprimer</button>
+          </div>
+        </div>`;
+      grid.appendChild(card);
+    });
+    updateProtoSlider();
+  }
+  function renderProtoPhotoList(){
+    const box = document.getElementById('pPhotoList');
+    box.innerHTML = protoPhotos.map((u,i)=>`<div class="photo-thumb"><img src="${escapeAttr(u)}" alt=""><button type="button" onclick="removeProtoPhoto(${i})" aria-label="Retirer">×</button>${i===0?'<span>Principale</span>':''}</div>`).join('');
+  }
+  function removeProtoPhoto(i){ protoPhotos.splice(i,1); renderProtoPhotoList(); }
+  async function handleProtoImageSelect(event){
+    const files = Array.from(event.target.files || []);
+    if(!files.length) return;
+    const statusEl = document.getElementById('pUploadStatus');
+    if(!supabaseClient){ statusEl.textContent = "Connexion à la base de données indisponible."; return; }
+    let ok = 0, fail = 0;
+    for(let i=0;i<files.length;i++){
+      statusEl.textContent = `Envoi de la photo ${i+1}/${files.length}...`;
+      let blob;
+      try{ blob = await compressImage(files[i], 1280, 0.82); } catch(e){ blob = files[i]; }
+      const path = `prototypes/${Date.now()}-${i}-${Math.random().toString(36).slice(2,6)}.jpg`;
+      try{
+        const { error } = await supabaseClient.storage.from('images').upload(path, blob, { upsert: true, contentType: 'image/jpeg' });
+        if(error){ console.error(error); fail++; continue; }
+        const { data } = supabaseClient.storage.from('images').getPublicUrl(path);
+        protoPhotos.push(data.publicUrl); ok++; renderProtoPhotoList();
+      }catch(e){ console.error(e); fail++; }
+    }
+    statusEl.textContent = fail ? `${ok} photo(s) envoyée(s) ✓, ${fail} échec(s).` : `${ok} photo(s) compressée(s) et envoyée(s) ✓`;
+    event.target.value = "";
+  }
+  async function handleProtoHtmlSelect(event){
+    const file = (event.target.files||[])[0];
+    if(!file) return;
+    const st = document.getElementById('pHtmlStatus');
+    if(!supabaseClient){ st.textContent = "Connexion à la base de données indisponible."; return; }
+    st.textContent = "Envoi en cours...";
+    const path = `prototypes/${Date.now()}-${Math.random().toString(36).slice(2,6)}.txt`;
+    try{
+      const blob = new Blob([await file.text()], { type: 'text/plain' });
+      const { error } = await supabaseClient.storage.from('images').upload(path, blob, { upsert: true, contentType: 'text/plain' });
+      if(error){ st.textContent = "Erreur d'envoi : " + error.message; return; }
+      const { data } = supabaseClient.storage.from('images').getPublicUrl(path);
+      const title = document.getElementById('pName').value.trim();
+      document.getElementById('pLink').value = 'viewer.html?src=' + encodeURIComponent(data.publicUrl) + (title ? '&t=' + encodeURIComponent(title) : '');
+      st.textContent = "Fichier envoyé ✓ — le lien est rempli automatiquement.";
+    }catch(e){ console.error(e); st.textContent = "Erreur lors de l'envoi."; }
+    event.target.value = "";
+  }
+  function openProtoModal(id){
+    loadProtos();
+    document.getElementById('protoModal').classList.add('open');
+    document.getElementById('editProtoId').value = id || "";
+    const p = id ? protoCache.find(x=>x.id===id) : null;
+    document.getElementById('protoModalTitle').textContent = p ? "Modifier le prototype" : "Ajouter un prototype";
+    document.getElementById('pName').value = p ? p.name : "";
+    document.getElementById('pDesc').value = p ? (p.description||"") : "";
+    document.getElementById('pLink').value = p ? (p.link||"") : "";
+    protoPhotos = p ? parsePhotos(p.img) : [];
+    document.getElementById('pUploadStatus').textContent = "";
+    document.getElementById('pHtmlStatus').textContent = "";
+    renderProtoPhotoList();
+  }
+  function closeProtoModal(){ document.getElementById('protoModal').classList.remove('open'); }
+  async function saveProto(){
+    const name = document.getElementById('pName').value.trim();
+    if(!name){ alert("Le titre est obligatoire."); return; }
+    const entry = {
+      id: document.getElementById('editProtoId').value || Date.now().toString(36),
+      name,
+      description: document.getElementById('pDesc').value.trim(),
+      img: protoPhotos.join('|'),
+      link: document.getElementById('pLink').value.trim()
+    };
+    loadProtos();
+    const idx = protoCache.findIndex(x=>x.id===entry.id);
+    if(idx>=0) protoCache[idx] = entry; else protoCache.push(entry);
+    const ok = await saveSetting('prototypes', JSON.stringify(protoCache));
+    if(!ok){ alert("Erreur lors de l'enregistrement dans la base de données."); return; }
+    closeProtoModal();
+    renderProtos();
+  }
+  async function deleteProto(id){
+    if(!confirm("Supprimer ce prototype ?")) return;
+    loadProtos();
+    protoCache = protoCache.filter(x=>x.id!==id);
+    const ok = await saveSetting('prototypes', JSON.stringify(protoCache));
+    if(!ok){ alert("Erreur lors de la suppression."); return; }
+    renderProtos();
+  }
+
+  async function renderServices(){
+    const list = await loadServices();
+    const grid = document.getElementById('servicesGrid');
+    grid.innerHTML = "";
+    if(list.length === 0){
+      grid.innerHTML = '<div class="product-empty">Aucun service pour le moment.</div>';
+      return;
+    }
+    list.forEach((s, i)=>{
+      const card = document.createElement('div');
+      card.className = 'service-card';
+      const num = String(i+1).padStart(2,'0');
+      card.innerHTML = `
+        <div class="service-num">${num}</div>
+        <h3>${escapeHtml(s.name)}</h3>
+        <p>${escapeHtml(s.description||"")}</p>
+        <div class="service-actions" style="display:${editMode?'flex':'none'};">
+          <button onclick="openServiceModal('${s.id}')">Modifier</button>
+          <button onclick="deleteService('${s.id}')">Supprimer</button>
+        </div>`;
+      grid.appendChild(card);
+    });
+  }
+
+  function openServiceModal(id){
+    document.getElementById('serviceModal').classList.add('open');
+    document.getElementById('editServiceId').value = id || "";
+    if(id){
+      const s = servicesCache.find(x=>String(x.id)===String(id));
+      document.getElementById('serviceModalTitle').textContent = "Modifier le service";
+      document.getElementById('sName').value = s.name;
+      document.getElementById('sDesc').value = s.description||"";
+    } else {
+      document.getElementById('serviceModalTitle').textContent = "Ajouter un service";
+      document.getElementById('sName').value = "";
+      document.getElementById('sDesc').value = "";
+    }
+  }
+  function closeServiceModal(){ document.getElementById('serviceModal').classList.remove('open'); }
+
+  async function saveService(){
+    const name = document.getElementById('sName').value.trim();
+    if(!name){ alert("Le titre est obligatoire."); return; }
+    const description = document.getElementById('sDesc').value.trim();
+    const editId = document.getElementById('editServiceId').value;
+    let error;
+    if(editId){
+      ({ error } = await supabaseClient.from('services').update({ name, description }).eq('id', editId));
+    } else {
+      ({ error } = await supabaseClient.from('services').insert([{ name, description }]));
+    }
+    if(error){ alert("Erreur lors de l'enregistrement : " + error.message); return; }
+    closeServiceModal();
+    renderServices();
+  }
+
+  async function deleteService(id){
+    if(!confirm("Supprimer ce service ?")) return;
+    const { error } = await supabaseClient.from('services').delete().eq('id', id);
+    if(error){ alert("Erreur lors de la suppression : " + error.message); return; }
+    renderServices();
+  }
+
+  let deferredInstallPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    document.querySelectorAll('.install-app-btn').forEach(btn => btn.style.display = 'inline-block');
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    document.querySelectorAll('.install-app-btn').forEach(btn => btn.style.display = 'none');
+  });
+
+  function installApp(){
+    if(!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(() => {
+      deferredInstallPrompt = null;
+      document.querySelectorAll('.install-app-btn').forEach(btn => btn.style.display = 'none');
+    });
+  }
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(e => console.error('SW registration failed:', e));
+    });
+  }
+
+  function revealAdminToolbarIfSecret(){
+    const params = new URLSearchParams(window.location.search);
+    const ADMIN_KEY = 'nejibcnc_admin_unlocked';
+    if(params.get('admin') === 'nejib2026'){
+      localStorage.setItem(ADMIN_KEY, '1');
+    }
+    if(localStorage.getItem(ADMIN_KEY) === '1'){
+      const bar = document.getElementById('adminToolbar');
+      if(bar) bar.style.display = 'flex';
+    }
+  }
+
+  (async function init(){
+    await loadSettings();
+    applyTheme(settingsCache.theme || 'blanc');
+    renderContactInfo();
+    renderContentBlocks();
+    renderBranding();
+    renderItems();
+    renderServices();
+    renderProtos();
+    revealAdminToolbarIfSecret();
+  })();
+
+</script>
 </body>
 </html>

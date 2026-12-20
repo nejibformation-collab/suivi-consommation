@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Méthode d'assemblage — Nejib CNC</title>
+<style>
+  html,body{margin:0;height:100%;background:#111;font-family:system-ui,sans-serif}
+  body{display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#0097AC;color:#fff}
+  header a{color:#fff;text-decoration:none;font-weight:600}
+  iframe{flex:1;border:0;width:100%;background:#fff}
+  #msg{color:#fff;padding:24px;text-align:center}
+</style></head><body>
+<header><a href="index.html#services">← Retour</a><span id="title">Méthode d'assemblage</span></header>
+<div id="msg">Chargement…</div>
+<script>
+  const ALLOWED = "https://slrizmuusntmmrbjmary.supabase.co/storage/";
+  const params = new URLSearchParams(location.search);
+  const src = params.get('src') || '';
+  const t = params.get('t'); if(t){ document.getElementById('title').textContent = t; document.title = t; }
+  const msg = document.getElementById('msg');
+  if(!src.startsWith(ALLOWED)){
+    msg.textContent = "Lien invalide.";
+  } else {
+    fetch(src).then(r=>{ if(!r.ok) throw new Error(r.status); return r.text(); }).then(html=>{
+      const f = document.createElement('iframe');
+      f.setAttribute('sandbox','allow-scripts');
+      f.srcdoc = html;
+      msg.remove();
+      document.body.appendChild(f);
+    }).catch(()=>{ msg.textContent = "Impossible de charger cette page d'assemblage."; });
+  }
+</script>
+</body></html>
