@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Détails — Nejib CNC</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --navy:#FFFFFF; --navy-dark:#F6F5F2; --orange:#1D4E89; --brass:#B8860B;
+    --paper:#1A1A1A; --paper-rgb:26,26,26; --btn-text:#FFFFFF; --gunmetal:#EFEDE8;
+    --line:rgba(var(--paper-rgb),0.14);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--navy-dark);color:var(--paper);font-family:'IBM Plex Sans',sans-serif;min-height:100vh;}
+  a{color:inherit;text-decoration:none;}
+  header{background:#0097AC;color:#fff;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:10;}
+  .brand{display:flex;align-items:center;gap:10px;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.4rem;}
+  .brand img{width:42px;height:42px;border-radius:50%;object-fit:cover;}
+  .back{border:1px solid rgba(255,255,255,.7);color:#fff;padding:9px 14px;font-size:.85rem;font-weight:600;border-radius:4px;}
+  .back:hover{background:rgba(255,255,255,.15);}
+  main{max-width:900px;margin:0 auto;padding:24px 18px 60px;}
+  .gallery .main{width:100%;max-height:560px;min-height:220px;object-fit:contain;background:rgba(var(--paper-rgb),0.05);border:1px solid var(--line);display:block;}
+  .noimg{display:flex;align-items:center;justify-content:center;height:240px;border:1px solid var(--line);color:rgba(var(--paper-rgb),0.35);font-family:'IBM Plex Mono',monospace;font-size:.8rem;}
+  .thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:4px;}
+  .thumbs button{flex:0 0 auto;width:72px;height:72px;padding:0;border:2px solid transparent;background:none;cursor:pointer;opacity:.7;}
+  .thumbs button.active{border-color:var(--orange);opacity:1;}
+  .thumbs img{width:100%;height:100%;object-fit:cover;display:block;}
+  h1{font-family:'Rajdhani',sans-serif;font-size:clamp(1.7rem,4.5vw,2.4rem);line-height:1.2;margin:22px 0 8px;}
+  .price{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:2rem;color:var(--orange);}
+  .desc{margin:16px 0 22px;font-size:1.08rem;line-height:1.75;color:rgba(var(--paper-rgb),0.82);white-space:pre-line;}
+  .qty{display:flex;align-items:center;gap:12px;margin:10px 0 20px;}
+  .qty label{font-family:'IBM Plex Mono',monospace;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:rgba(var(--paper-rgb),0.6);}
+  .qty input{width:80px;padding:9px;background:rgba(var(--paper-rgb),0.04);border:1px solid var(--line);color:var(--paper);font-size:1rem;}
+  .qty .total{font-family:'Rajdhani',sans-serif;font-weight:700;color:var(--orange);font-size:1.3rem;}
+  .cta{display:inline-block;background:var(--orange);color:var(--btn-text);padding:15px 26px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:.9rem;border:none;cursor:pointer;}
+  .cta:hover{opacity:.9;}
+  .msg{padding:60px 10px;text-align:center;color:rgba(var(--paper-rgb),0.7);}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html"><img id="logo" src="./assets/logo-nejib-cnc.png" alt="Nejib CNC"><span>Nejib <small style="font-size:.7em;opacity:.85">CNC</small></span></a>
+  <a class="back" id="backLink" href="index.html#produits">← Retour à la liste</a>
+</header>
+<main id="main"><div class="msg">Chargement…</div></main>
+
+<script>
+  const SUPABASE_URL = "https://slrizmuusntmmrbjmary.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_jloJ_XGNLp-b0oosFWin6Q_CwoFXobk";
+  let supabaseClient = null;
+  try{ if(window.supabase){ supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } }catch(e){ console.error(e); }
+
+  const themes = {
+    atelier:{navy:"#0B2545",navyDark:"#071A33",orange:"#FF6B35",brass:"#D4A24C",gunmetal:"#2D3142",paper:"#F2EFE9",paperRgb:"242,239,233",btnText:"#071A33"},
+    foret:{navy:"#1B3A2B",navyDark:"#0F2419",orange:"#C97B3D",brass:"#8FA876",gunmetal:"#2E3D30",paper:"#F2EFE9",paperRgb:"242,239,233",btnText:"#0F2419"},
+    terre:{navy:"#3A2317",navyDark:"#23140C",orange:"#E0763B",brass:"#C9A15A",gunmetal:"#4A3628",paper:"#F2EFE9",paperRgb:"242,239,233",btnText:"#23140C"},
+    ardoise:{navy:"#2B2D42",navyDark:"#1A1B2E",orange:"#D62839",brass:"#8D99AE",gunmetal:"#3D3E56",paper:"#F2EFE9",paperRgb:"242,239,233",btnText:"#1A1B2E"},
+    or:{navy:"#1A1A1A",navyDark:"#0D0D0D",orange:"#D4AF37",brass:"#B8860B",gunmetal:"#2B2B2B",paper:"#F2EFE9",paperRgb:"242,239,233",btnText:"#0D0D0D"},
+    blanc:{navy:"#FFFFFF",navyDark:"#F6F5F2",orange:"#1D4E89",brass:"#B8860B",gunmetal:"#EFEDE8",paper:"#1A1A1A",paperRgb:"26,26,26",btnText:"#FFFFFF"}
+  };
+  function applyTheme(key){
+    const t = themes[key] || themes.blanc, r = document.documentElement.style;
+    r.setProperty('--navy',t.navy); r.setProperty('--navy-dark',t.navyDark); r.setProperty('--orange',t.orange);
+    r.setProperty('--brass',t.brass); r.setProperty('--gunmetal',t.gunmetal); r.setProperty('--paper',t.paper);
+    r.setProperty('--paper-rgb',t.paperRgb); r.setProperty('--btn-text',t.btnText);
+  }
+  function esc(s){ const d=document.createElement('div'); d.textContent = s==null?"":s; return d.innerHTML; }
+  function escA(s){ return esc(s).replace(/"/g,'&quot;'); }
+  function parsePhotos(str){ return (str||"").split('|').map(s=>s.trim()).filter(Boolean); }
+
+  const params = new URLSearchParams(location.search);
+  const table = params.get('t') === 'formations' ? 'formations' : 'products';
+  const id = params.get('id');
+  const isFormation = table === 'formations';
+  const listPage = isFormation ? 'formation.html#formation' : 'index.html#produits';
+  const quotePage = isFormation ? 'formation.html' : 'index.html';
+  const quoteHash = isFormation ? '#inscription' : '#contact';
+  const quoteLabel = isFormation ? "S'inscrire" : "Demander un devis";
+  document.getElementById('backLink').href = listPage;
+
+  let item = null;
+
+  function switchPhoto(btn){
+    document.getElementById('mainPhoto').src = btn.querySelector('img').src;
+    document.querySelectorAll('.thumbs button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  function updateTotal(){
+    const price = parseFloat((item.price||'').toString().replace(',','.'));
+    const el = document.getElementById('total');
+    if(!el || isNaN(price)) return;
+    const qty = Math.max(1, parseInt(document.getElementById('qty').value)||1);
+    el.textContent = `${(price*qty).toFixed(2).replace(/\.00$/,'')} DT`;
+  }
+  function goQuote(){
+    const qty = Math.max(1, parseInt(document.getElementById('qty').value)||1);
+    location.href = `${quotePage}?quote=${encodeURIComponent(item.id)}&qty=${qty}${quoteHash}`;
+  }
+
+  function render(){
+    const photos = parsePhotos(item.img);
+    const price = parseFloat((item.price||'').toString().replace(',','.'));
+    const hasPrice = !isNaN(price);
+    document.title = `${item.name} — Nejib CNC`;
+    document.getElementById('main').innerHTML = `
+      <div class="gallery">
+        ${photos.length ? `<img class="main" id="mainPhoto" src="${escA(photos[0])}" alt="${escA(item.name)}">` : `<div class="noimg">Pas d'image</div>`}
+        ${photos.length>1 ? `<div class="thumbs">${photos.map((u,i)=>`<button type="button" class="${i===0?'active':''}" onclick="switchPhoto(this)"><img src="${escA(u)}" alt=""></button>`).join('')}</div>` : ''}
+      </div>
+      <h1>${esc(item.name)}</h1>
+      ${item.price ? `<div class="price">${esc(item.price)}</div>` : ''}
+      ${item.description ? `<div class="desc">${esc(item.description)}</div>` : ''}
+      <div class="qty">
+        <label for="qty">Quantité</label>
+        <input type="number" min="1" value="1" id="qty" oninput="updateTotal()">
+        ${hasPrice ? `<span class="total" id="total">${price} DT</span>` : ''}
+      </div>
+      <button class="cta" onclick="goQuote()">${quoteLabel}</button>`;
+  }
+
+  (async function init(){
+    try{
+      const cached = localStorage.getItem('nejibcnc_settings_cache');
+      if(cached){ const s = JSON.parse(cached); applyTheme(s.theme||'blanc'); if(s.logo) document.getElementById('logo').src = s.logo; }
+    }catch(e){}
+    if(!supabaseClient || !id){ document.getElementById('main').innerHTML = '<div class="msg">Produit introuvable.</div>'; return; }
+    try{
+      const { data: sets } = await supabaseClient.from('settings').select('*');
+      if(sets){ const s={}; sets.forEach(r=>s[r.key]=r.value); applyTheme(s.theme||'blanc'); if(s.logo) document.getElementById('logo').src = s.logo; }
+    }catch(e){}
+    try{
+      const { data, error } = await supabaseClient.from(table).select('*').eq('id', id).maybeSingle();
+      if(error || !data){ document.getElementById('main').innerHTML = '<div class="msg">Produit introuvable.</div>'; return; }
+      item = data; render();
+    }catch(e){ console.error(e); document.getElementById('main').innerHTML = '<div class="msg">Impossible de charger les détails.</div>'; }
+  })();
+</script>
+</body>
+</html>

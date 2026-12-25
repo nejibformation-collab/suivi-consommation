@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Méthode d'assemblage — Nejib CNC</title>
 <style>
   html,body{margin:0;height:100%;background:#111;font-family:system-ui,sans-serif}
@@ -9,24 +10,64 @@
   header a{color:#fff;text-decoration:none;font-weight:600}
   iframe{flex:1;border:0;width:100%;background:#fff}
   #msg{color:#fff;padding:24px;text-align:center}
+  #lock{display:none;max-width:360px;margin:40px auto;padding:24px;background:#1d1d1d;border-radius:12px;color:#fff;text-align:center}
+  #lock h2{margin:0 0 6px;font-size:1.1rem}
+  #lock p{margin:0 0 16px;font-size:.85rem;opacity:.7}
+  #lock input{width:100%;box-sizing:border-box;padding:14px;font-size:1.05rem;border-radius:8px;border:1px solid #444;background:#111;color:#fff;text-align:center;letter-spacing:.08em}
+  #lock button{width:100%;margin-top:12px;padding:14px;font-size:1rem;font-weight:600;border:0;border-radius:8px;background:#0097AC;color:#fff}
+  #err{color:#ff8a80;min-height:1.2em;margin-top:10px;font-size:.9rem}
 </style></head><body>
-<header><a href="index.html#services">← Retour</a><span id="title">Méthode d'assemblage</span></header>
+<header><a href="index.html#prototypes">← Retour</a><span id="title">Méthode d'assemblage</span></header>
 <div id="msg">Chargement…</div>
+<form id="lock" autocomplete="off">
+  <h2>🔒 Accès protégé</h2>
+  <p>Entrez le mot de passe de ce prototype.</p>
+  <input id="pw" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX">
+  <button type="submit">Ouvrir</button>
+  <div id="err"></div>
+</form>
 <script>
   const ALLOWED = "https://slrizmuusntmmrbjmary.supabase.co/storage/";
   const params = new URLSearchParams(location.search);
   const src = params.get('src') || '';
+  const isEnc = params.get('enc') === '1';
   const t = params.get('t'); if(t){ document.getElementById('title').textContent = t; document.title = t; }
-  const msg = document.getElementById('msg');
-  if(!src.startsWith(ALLOWED)){
-    msg.textContent = "Lien invalide.";
-  } else {
-    fetch(src).then(r=>{ if(!r.ok) throw new Error(r.status); return r.text(); }).then(html=>{
-      const f = document.createElement('iframe');
-      f.setAttribute('sandbox','allow-scripts');
-      f.srcdoc = html;
-      msg.remove();
-      document.body.appendChild(f);
+  const msg = document.getElementById('msg'), lock = document.getElementById('lock'), err = document.getElementById('err');
+  const okSrc = src.startsWith(ALLOWED) || (/^[A-Za-z0-9._\-\/]+$/.test(src) && !src.includes('..') && !src.startsWith('/'));
+  const KEY = 'pk:' + src;
+  function show(html){
+    const f = document.createElement('iframe');
+    f.setAttribute('sandbox','allow-scripts');
+    f.srcdoc = html;
+    msg.remove(); lock.remove();
+    document.body.appendChild(f);
+  }
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  async function decrypt(text, pass){
+    const o = JSON.parse(text);
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64(o.s), iterations:200000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+    const buf = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(o.i)}, key, b64(o.c));
+    return new TextDecoder().decode(buf);
+  }
+  if(!okSrc){ msg.textContent = "Lien invalide."; }
+  else {
+    fetch(src).then(r=>{ if(!r.ok) throw new Error(r.status); return r.text(); }).then(async text=>{
+      if(!isEnc){ show(text); return; }
+      if(!window.crypto || !crypto.subtle){ msg.textContent = "Navigateur non compatible (HTTPS requis)."; return; }
+      msg.style.display = 'none'; lock.style.display = 'block';
+      try{ const saved = sessionStorage.getItem(KEY); if(saved){ try{ show(await decrypt(text, saved)); return; }catch(e){} } }catch(e){}
+      lock.addEventListener('submit', async ev=>{
+        ev.preventDefault(); err.textContent = '';
+        const p = document.getElementById('pw').value.trim().toUpperCase();
+        if(!p) return;
+        const btn = lock.querySelector('button'); btn.disabled = true; btn.textContent = 'Vérification…';
+        try{
+          const html = await decrypt(text, p);
+          try{ sessionStorage.setItem(KEY, p); }catch(e){}
+          show(html);
+        }catch(e){ err.textContent = 'Mot de passe incorrect.'; btn.disabled = false; btn.textContent = 'Ouvrir'; }
+      });
     }).catch(()=>{ msg.textContent = "Impossible de charger cette page d'assemblage."; });
   }
 </script>

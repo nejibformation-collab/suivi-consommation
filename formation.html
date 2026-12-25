@@ -252,6 +252,20 @@
   .pv-prev{left:6px;} .pv-next{right:6px;}
   @media(max-width:600px){.products-viewer{padding:0 40px;} .pv-arrow{width:34px;height:34px;font-size:22px;} .pv-prev{left:3px;} .pv-next{right:3px;}}
   .pv-counter{text-align:center;margin-top:12px;font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:rgba(var(--paper-rgb),0.6);}
+  /* LISTE VERTICALE (produits / formations) */
+  #itemsViewer{max-width:860px;padding:0;}
+  #itemsViewer .products-grid{flex-direction:column;gap:18px;overflow:visible;scroll-snap-type:none;}
+  #itemsViewer .products-grid .product-card{flex:0 0 auto;scroll-snap-align:none;}
+  #itemsViewer .pv-arrow,#itemsViewer .pv-counter{display:none!important;}
+  #itemsViewer .card-link{display:block;color:inherit;}
+  #itemsViewer .card-link .product-img{max-height:340px;width:100%;}
+  #itemsViewer .product-name a:hover{color:var(--orange);}
+  .detail-link{display:inline-block;margin-top:10px;font-size:.85rem;font-weight:600;color:var(--orange);text-decoration:underline;}
+  @media(min-width:720px){
+    #itemsViewer .product-card{flex-direction:row;}
+    #itemsViewer .card-link{flex:0 0 300px;}
+    #itemsViewer .card-link .product-img{height:100%;max-height:none;min-height:260px;}
+  }
   .product-card{
     background:var(--navy-dark);display:flex;flex-direction:column;
     position:relative;
@@ -517,7 +531,7 @@
       <button class="btn-small" id="editToggleBtn" onclick="toggleEditMode()">Mode édition</button>
     </div>
   </div>
-  <div class="products-viewer">
+  <div class="products-viewer" id="itemsViewer">
     <button type="button" class="pv-arrow pv-prev" id="pvPrev" onclick="slideItems(-1)" aria-label="Précédent">‹</button>
     <div class="products-grid" id="itemsGrid"></div>
     <button type="button" class="pv-arrow pv-next" id="pvNext" onclick="slideItems(1)" aria-label="Suivant">›</button>
@@ -1146,9 +1160,10 @@
       const card = document.createElement('div');
       card.className = 'product-card';
       const plist = parsePhotos(p.img);
-      const imgHtml = plist.length
-        ? `<img class="product-img" src="${escapeAttr(plist[0])}" alt="${escapeAttr(p.name)}">` + (plist.length>1 ? `<div class="thumbs">${plist.map((u,i)=>`<button type="button" class="${i===0?'active':''}" onclick="swapMain(this)"><img src="${escapeAttr(u)}" alt=""></button>`).join('')}</div>` : '')
-        : `<div class="product-img" style="display:flex;align-items:center;justify-content:center;color:rgba(var(--paper-rgb),0.25);font-family:'IBM Plex Mono';font-size:0.75rem;">Pas d'image</div>`;
+      const detailHref = `produit.html?t=${TABLE_NAME}&id=${encodeURIComponent(p.id)}`;
+      const imgHtml = `<a class="card-link" href="${detailHref}">` + (plist.length
+        ? `<img class="product-img" src="${escapeAttr(plist[0])}" alt="${escapeAttr(p.name)}">`
+        : `<div class="product-img" style="display:flex;align-items:center;justify-content:center;color:rgba(var(--paper-rgb),0.25);font-family:'IBM Plex Mono';font-size:0.75rem;">Pas d'image</div>`) + `</a>`;
       const priceHtml = p.price ? `<div class="product-price">${escapeHtml(p.price)}</div>` : '';
       const priceNum = parseFloat((p.price||'').toString().replace(',','.'));
       const hasNumericPrice = !isNaN(priceNum);
@@ -1164,13 +1179,13 @@
       card.innerHTML = `
         ${imgHtml}
         <div class="product-body">
-          <div class="product-name">${escapeHtml(p.name)}</div>
-          <div class="product-desc">${escapeHtml(p.description||"")}</div>
+          <div class="product-name"><a href="${detailHref}">${escapeHtml(p.name)}</a></div>
           ${priceHtml}
           ${qtyRowHtml}
           <div class="product-actions" style="display:flex;">
             <button onclick="requestQuote('${p.id}')" style="border-color:var(--orange);color:var(--orange);">${QUOTE_BUTTON_LABEL}</button>
           </div>
+          <a class="detail-link" href="${detailHref}">Voir les détails →</a>
           <div class="product-actions" style="display:${editMode?'flex':'none'};margin-top:8px;">
             <button onclick="openItemModal('${p.id}')">Modifier</button>
             <button onclick="deleteItem('${p.id}')">Supprimer</button>
@@ -1266,13 +1281,26 @@
     }
   }
 
+  function handleQuoteParam(){
+    try{
+      const qp = new URLSearchParams(location.search);
+      const q = qp.get('quote');
+      if(!q) return;
+      const qi = document.getElementById('qty-'+q);
+      const n = parseInt(qp.get('qty'));
+      if(qi && n>0){ qi.value = n; updateItemTotal(q); }
+      requestQuote(q);
+    }catch(e){ console.error(e); }
+  }
+
   (async function init(){
     await loadSettings();
     applyTheme(settingsCache.theme || 'blanc');
     renderContactInfo();
     renderContentBlocks();
     renderBranding();
-    renderItems();
+    await renderItems();
+    handleQuoteParam();
     revealAdminToolbarIfSecret();
   })();
 
