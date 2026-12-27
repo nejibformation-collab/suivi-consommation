@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://nejibformation-collab.github.io/nejib-cnc/sitemap.xml
